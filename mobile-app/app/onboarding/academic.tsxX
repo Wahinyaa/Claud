@@ -1,0 +1,1148 @@
+import React, { useMemo, useState } from 'react';
+import {
+    ImageBackground,
+    Pressable,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    View,
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
+
+import { useOnboarding } from '../context/OnboardingContext';
+
+const backgroundImage = require('../../assets/images/backgrounds/image.jpeg');
+
+const interestOptions = [
+    'Agriculture',
+    'Arts & Design',
+    'Aviation',
+    'Business',
+    'Education',
+    'Engineering',
+    'Environmental Science',
+    'Finance',
+    'Healthcare',
+    'Hospitality',
+    'Law',
+    'Media',
+    'Social Sciences',
+    'Sports Science',
+    'Technology',
+];
+
+const gradeOptions = ['A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D+', 'D', 'D-', 'E'];
+
+const degreeClassificationOptions = [
+    'First Class',
+    'Second Class Upper',
+    'Second Class Lower',
+    'Pass',
+];
+
+const yearOptions = ['1', '2', '3', '4'];
+
+export default function AcademicScreen() {
+    const { journey, academic, setAcademic } = useOnboarding();
+    const [communication, setCommunication] = useState(
+    typeof academic.communication === 'string'
+        ? academic.communication
+        : ''
+);
+
+const [problemSolving, setProblemSolving] = useState(
+    typeof academic.problemSolving === 'string'
+        ? academic.problemSolving
+        : ''
+);
+
+const [leadership, setLeadership] = useState(
+    typeof academic.leadership === 'string'
+        ? academic.leadership
+        : ''
+);
+
+const handleRating = (
+    field: 'communication' | 'problemSolving' | 'leadership',
+    value: string
+) => {
+    const filtered = value.replace(/\D/g, '').slice(0, 3);
+    const bounded = filtered === ''
+        ? ''
+        : String(Math.min(100, Number(filtered)));
+
+    if (field === 'communication') setCommunication(bounded);
+    if (field === 'problemSolving') setProblemSolving(bounded);
+    if (field === 'leadership') setLeadership(bounded);
+
+    updateAcademic({ [field]: bounded });
+};
+    const [course, setCourse] = useState(
+        typeof academic.currentCourse === 'string'
+            ? academic.currentCourse
+            : ''
+    );
+
+    const [completedCourse, setCompletedCourse] = useState(
+        typeof academic.completedCourse === 'string'
+            ? academic.completedCourse
+            : ''
+    );
+
+    const [yearOfStudy, setYearOfStudy] = useState(
+        typeof academic.yearOfStudy === 'string'
+            ? academic.yearOfStudy
+            : ''
+    );
+
+    const [degreeClassification, setDegreeClassification] = useState(
+        typeof academic.degreeClassification === 'string'
+            ? academic.degreeClassification
+            : ''
+    );
+
+    const [interestArea, setInterestArea] = useState(
+        typeof academic.interestArea === 'string'
+            ? academic.interestArea
+            : ''
+    );
+
+    const [academicGrade, setAcademicGrade] = useState(
+        typeof academic.kcseGrade === 'string'
+            ? academic.kcseGrade
+            : ''
+    );
+
+    const [math, setMath] = useState(
+        typeof academic.math === 'string'
+            ? academic.math
+            : ''
+    );
+
+    const [english, setEnglish] = useState(
+        typeof academic.english === 'string'
+            ? academic.english
+            : ''
+    );
+
+    const [science, setScience] = useState(
+        typeof academic.science === 'string'
+            ? academic.science
+            : ''
+    );
+
+    const [showInterestOptions, setShowInterestOptions] = useState(false);
+    const [showGradeOptions, setShowGradeOptions] = useState(false);
+    const [showClassificationOptions, setShowClassificationOptions] =
+        useState(false);
+
+    const isAfterCBC = journey === 'after-cbc';
+    const isAfterKCSE = journey === 'after-kcse';
+    const isUniversity = journey === 'university';
+    const isGraduate = journey === 'graduate';
+
+    const journeyTitle = useMemo(() => {
+        if (isAfterCBC) return 'Academic Background';
+        if (isAfterKCSE) return 'Academic Background';
+        if (isUniversity) return 'University Background';
+        if (isGraduate) return 'Graduate Background';
+
+        return 'Academic Background';
+    }, [isAfterCBC, isAfterKCSE, isUniversity, isGraduate]);
+
+    const updateAcademic = (updates: Record<string, unknown>) => {
+        setAcademic({
+            ...academic,
+            ...updates,
+        });
+    };
+
+    const handleAcademicGrade = (value: string) => {
+        setAcademicGrade(value);
+        updateAcademic({
+            kcseGrade: value,
+        });
+        setShowGradeOptions(false);
+    };
+
+    const handleInterest = (value: string) => {
+        setInterestArea(value);
+        updateAcademic({
+            interestArea: value,
+            cluster: value,
+        });
+        setShowInterestOptions(false);
+    };
+
+    const handleMath = (value: string) => {
+        const filtered = value.replace(/\D/g, '').slice(0, 3);
+
+        setMath(filtered);
+
+        updateAcademic({
+            math: filtered,
+            subjects: {
+                ...(academic.subjects || {}),
+                Math: filtered,
+            },
+        });
+    };
+
+    const handleEnglish = (value: string) => {
+        const filtered = value.replace(/\D/g, '').slice(0, 3);
+
+        setEnglish(filtered);
+
+        updateAcademic({
+            english: filtered,
+            subjects: {
+                ...(academic.subjects || {}),
+                English: filtered,
+            },
+        });
+    };
+
+    const handleScience = (value: string) => {
+        const filtered = value.replace(/\D/g, '').slice(0, 3);
+
+        setScience(filtered);
+
+        updateAcademic({
+            science: filtered,
+            subjects: {
+                ...(academic.subjects || {}),
+                Science: filtered,
+            },
+        });
+    };
+
+    const handleCourse = (value: string) => {
+        setCourse(value);
+
+        updateAcademic({
+            currentCourse: value,
+        });
+    };
+
+    const handleCompletedCourse = (value: string) => {
+        setCompletedCourse(value);
+
+        updateAcademic({
+            completedCourse: value,
+            currentCourse: value,
+        });
+    };
+
+    const handleYear = (value: string) => {
+        setYearOfStudy(value);
+
+        updateAcademic({
+            yearOfStudy: value,
+            year: value,
+        });
+    };
+
+    const handleClassification = (value: string) => {
+        setDegreeClassification(value);
+
+        updateAcademic({
+            degreeClassification: value,
+        });
+
+        setShowClassificationOptions(false);
+    };
+
+    const isValid = useMemo(() => {
+        // CBC
+        if (isAfterCBC) {
+            return (
+                academicGrade !== '' &&
+                interestArea !== '' &&
+                math !== '' &&
+                english !== '' &&
+                science !== ''
+            );
+        }
+
+        // KCSE
+        if (isAfterKCSE) {
+            return (
+                academicGrade !== '' &&
+                interestArea !== '' &&
+                math !== '' &&
+                english !== '' &&
+                science !== ''
+            );
+        }
+
+        // University
+        if (isUniversity) {
+            return (
+                course.trim() !== '' &&
+                yearOfStudy !== '' &&
+                degreeClassification !== '' &&
+                interestArea !== ''
+            );
+        }
+
+        // Graduate
+        if (isGraduate) {
+            return (
+                completedCourse.trim() !== '' &&
+                degreeClassification !== '' &&
+                interestArea !== ''
+            );
+        }
+
+        return false;
+    }, [
+        isAfterCBC,
+        isAfterKCSE,
+        isUniversity,
+        isGraduate,
+        academicGrade,
+        interestArea,
+        math,
+        english,
+        science,
+        course,
+        completedCourse,
+        yearOfStudy,
+        degreeClassification,
+    ]);
+
+    const handleContinue = () => {
+        if (!isValid) return;
+
+        router.push('/onboarding/personality');
+    };
+
+    if (!journey) {
+        return (
+            <ImageBackground
+                source={backgroundImage}
+                style={styles.background}
+                resizeMode="cover"
+            >
+                <View style={styles.overlay}>
+                    <View style={styles.emptyContainer}>
+                        <Text style={styles.emptyText}>
+                            Please select your journey first.
+                        </Text>
+
+                        <Pressable
+                            style={styles.primaryButton}
+                            onPress={() => router.replace('/onboarding/journey')}
+                        >
+                            <Text style={styles.primaryButtonText}>
+                                Go to Journey
+                            </Text>
+                        </Pressable>
+                    </View>
+                </View>
+            </ImageBackground>
+        );
+    }
+
+    return (
+        <ImageBackground
+            source={backgroundImage}
+            style={styles.background}
+            resizeMode="cover"
+        >
+            <View style={styles.overlay}>
+                <ScrollView
+                    style={styles.scroll}
+                    contentContainerStyle={styles.content}
+                    showsVerticalScrollIndicator={false}
+                    keyboardShouldPersistTaps="handled"
+                >
+                    {/* HEADER */}
+                    <View style={styles.header}>
+                        <Pressable
+                            style={styles.backButton}
+                            onPress={() => router.back()}
+                        >
+                            <Ionicons
+                                name="arrow-back"
+                                size={22}
+                                color="#FFFFFF"
+                            />
+                        </Pressable>
+
+                        <View style={styles.headerTextContainer}>
+                            <Text style={styles.headerTitle}>
+                                {journeyTitle}
+                            </Text>
+
+                            <Text style={styles.headerSubtitle}>
+                                Tell us about your academic background
+                            </Text>
+                        </View>
+                    </View>
+
+                    {/* INTRO */}
+                    <View style={styles.introCard}>
+                        <Text style={styles.introTitle}>
+                            Let's get to know your background
+                        </Text>
+
+                        <Text style={styles.introText}>
+                            Your answers will help us understand your academic
+                            background and provide recommendations that fit your
+                            current stage.
+                        </Text>
+                    </View>
+
+                    {/* ===================================================== */}
+                    {/* AFTER CBC                                            */}
+                    {/* ===================================================== */}
+
+                    {isAfterCBC && (
+                        <>
+                            <View style={styles.sectionCard}>
+                                <Text style={styles.label}>
+                                    Academic Grade
+                                </Text>
+
+                                <Text style={styles.helperText}>
+                                    Select your current academic grade.
+                                </Text>
+
+                                <Pressable
+                                    style={styles.selectInput}
+                                    onPress={() =>
+                                        setShowGradeOptions(!showGradeOptions)
+                                    }
+                                >
+                                    <Text
+                                        style={[
+                                            styles.selectText,
+                                            !academicGrade && styles.placeholder,
+                                        ]}
+                                    >
+                                        {academicGrade || 'Select your grade'}
+                                    </Text>
+
+                                    <Ionicons
+                                        name={
+                                            showGradeOptions
+                                                ? 'chevron-up'
+                                                : 'chevron-down'
+                                        }
+                                        size={20}
+                                        color="#687076"
+                                    />
+                                </Pressable>
+
+                                {showGradeOptions && (
+                                    <View style={styles.optionsContainer}>
+                                        {gradeOptions.map((grade) => (
+                                            <Pressable
+                                                key={grade}
+                                                style={styles.option}
+                                                onPress={() => handleAcademicGrade(grade)}
+                                            >
+                                                <Text style={styles.optionText}>
+                                                    {grade}
+                                                </Text>
+                                            </Pressable>
+                                        ))}
+                                    </View>
+                                )}
+                            </View>
+
+                            <InterestSelector
+                                value={interestArea}
+                                visible={showInterestOptions}
+                                onToggle={() =>
+                                    setShowInterestOptions(!showInterestOptions)
+                                }
+                                onSelect={handleInterest}
+                            />
+
+                            <SubjectInput
+                                label="Math"
+                                value={math}
+                                onChange={handleMath}
+                            />
+
+                            <SubjectInput
+                                label="English"
+                                value={english}
+                                onChange={handleEnglish}
+                            />
+
+                            <SubjectInput
+                                label="Science"
+                                value={science}
+                                onChange={handleScience}
+                            />
+                        </>
+                    )}
+
+                    {/* ===================================================== */}
+                    {/* AFTER KCSE                                           */}
+                    {/* ===================================================== */}
+
+                    {isAfterKCSE && (
+                        <>
+                            <View style={styles.sectionCard}>
+                                <Text style={styles.label}>
+                                    KCSE Grade
+                                </Text>
+
+                                <Text style={styles.helperText}>
+                                    Select your overall KCSE grade.
+                                </Text>
+
+                                <Pressable
+                                    style={styles.selectInput}
+                                    onPress={() =>
+                                        setShowGradeOptions(!showGradeOptions)
+                                    }
+                                >
+                                    <Text
+                                        style={[
+                                            styles.selectText,
+                                            !academicGrade && styles.placeholder,
+                                        ]}
+                                    >
+                                        {academicGrade || 'Select your KCSE grade'}
+                                    </Text>
+
+                                    <Ionicons
+                                        name={
+                                            showGradeOptions
+                                                ? 'chevron-up'
+                                                : 'chevron-down'
+                                        }
+                                        size={20}
+                                        color="#687076"
+                                    />
+                                </Pressable>
+
+                                {showGradeOptions && (
+                                    <View style={styles.optionsContainer}>
+                                        {gradeOptions.map((grade) => (
+                                            <Pressable
+                                                key={grade}
+                                                style={styles.option}
+                                                onPress={() => handleAcademicGrade(grade)}
+                                            >
+                                                <Text style={styles.optionText}>
+                                                    {grade}
+                                                </Text>
+                                            </Pressable>
+                                        ))}
+                                    </View>
+                                )}
+                            </View>
+
+                            <InterestSelector
+                                value={interestArea}
+                                visible={showInterestOptions}
+                                onToggle={() =>
+                                    setShowInterestOptions(!showInterestOptions)
+                                }
+                                onSelect={handleInterest}
+                            />
+
+                            <SubjectInput
+                                label="Math"
+                                value={math}
+                                onChange={handleMath}
+                            />
+
+                            <SubjectInput
+                                label="English"
+                                value={english}
+                                onChange={handleEnglish}
+                            />
+
+                            <SubjectInput
+                                label="Science"
+                                value={science}
+                                onChange={handleScience}
+                            />
+                        </>
+                    )}
+
+                    {/* ===================================================== */}
+                    {/* UNIVERSITY STUDENT                                   */}
+                    {/* ===================================================== */}
+
+                    {isUniversity && (
+                        <>
+                            <View style={styles.sectionCard}>
+                                <Text style={styles.label}>
+                                    Current Course
+                                </Text>
+
+                                <Text style={styles.helperText}>
+                                    What course are you currently studying?
+                                </Text>
+
+                                <TextInput
+                                    value={course}
+                                    onChangeText={handleCourse}
+                                    placeholder="e.g. BSc Software Engineering"
+                                    placeholderTextColor="#9CA3AF"
+                                    style={styles.textInput}
+                                />
+                            </View>
+
+                            <View style={styles.sectionCard}>
+                                <Text style={styles.label}>
+                                    Year of Study
+                                </Text>
+
+                                <Text style={styles.helperText}>
+                                    Which year are you currently in?
+                                </Text>
+
+                                <View style={styles.yearRow}>
+                                    {yearOptions.map((year) => {
+                                        const selected = yearOfStudy === year;
+
+                                        return (
+                                            <Pressable
+                                                key={year}
+                                                style={[
+                                                    styles.yearButton,
+                                                    selected && styles.yearButtonSelected,
+                                                ]}
+                                                onPress={() => handleYear(year)}
+                                            >
+                                                <Text
+                                                    style={[
+                                                        styles.yearText,
+                                                        selected &&
+                                                        styles.yearTextSelected,
+                                                    ]}
+                                                >
+                                                    {year}
+                                                </Text>
+                                            </Pressable>
+                                        );
+                                    })}
+                                </View>
+                            </View>
+
+                            <View style={styles.sectionCard}>
+                                <Text style={styles.label}>
+                                    Degree Classification
+                                </Text>
+
+                                <Pressable
+                                    style={styles.selectInput}
+                                    onPress={() =>
+                                        setShowClassificationOptions(
+                                            !showClassificationOptions
+                                        )
+                                    }
+                                >
+                                    <Text
+                                        style={[
+                                            styles.selectText,
+                                            !degreeClassification &&
+                                            styles.placeholder,
+                                        ]}
+                                    >
+                                        {degreeClassification ||
+                                            'Select classification'}
+                                    </Text>
+
+                                    <Ionicons
+                                        name={
+                                            showClassificationOptions
+                                                ? 'chevron-up'
+                                                : 'chevron-down'
+                                        }
+                                        size={20}
+                                        color="#687076"
+                                    />
+                                </Pressable>
+
+                                {showClassificationOptions && (
+                                    <View style={styles.optionsContainer}>
+                                        {degreeClassificationOptions.map(
+                                            (classification) => (
+                                                <Pressable
+                                                    key={classification}
+                                                    style={styles.option}
+                                                    onPress={() =>
+                                                        handleClassification(
+                                                            classification
+                                                        )
+                                                    }
+                                                >
+                                                    <Text style={styles.optionText}>
+                                                        {classification}
+                                                    </Text>
+                                                </Pressable>
+                                            )
+                                        )}
+                                    </View>
+                                )}
+                            </View>
+
+                            <InterestSelector
+                                value={interestArea}
+                                visible={showInterestOptions}
+                                onToggle={() =>
+                                    setShowInterestOptions(!showInterestOptions)
+                                }
+                                onSelect={handleInterest}
+                            />
+                        </>
+                    )}
+
+                    {/* ===================================================== */}
+                    {/* GRADUATE                                             */}
+                    {/* ===================================================== */}
+
+                    {isGraduate && (
+                        <>
+                            <View style={styles.sectionCard}>
+                                <Text style={styles.label}>
+                                    Completed Course
+                                </Text>
+
+                                <Text style={styles.helperText}>
+                                    What course did you complete?
+                                </Text>
+
+                                <TextInput
+                                    value={completedCourse}
+                                    onChangeText={handleCompletedCourse}
+                                    placeholder="e.g. BSc Computer Science"
+                                    placeholderTextColor="#9CA3AF"
+                                    style={styles.textInput}
+                                />
+                            </View>
+
+                            <View style={styles.sectionCard}>
+                                <Text style={styles.label}>
+                                    Degree Classification
+                                </Text>
+
+                                <Pressable
+                                    style={styles.selectInput}
+                                    onPress={() =>
+                                        setShowClassificationOptions(
+                                            !showClassificationOptions
+                                        )
+                                    }
+                                >
+                                    <Text
+                                        style={[
+                                            styles.selectText,
+                                            !degreeClassification &&
+                                            styles.placeholder,
+                                        ]}
+                                    >
+                                        {degreeClassification ||
+                                            'Select classification'}
+                                    </Text>
+
+                                    <Ionicons
+                                        name={
+                                            showClassificationOptions
+                                                ? 'chevron-up'
+                                                : 'chevron-down'
+                                        }
+                                        size={20}
+                                        color="#687076"
+                                    />
+                                </Pressable>
+
+                                {showClassificationOptions && (
+                                    <View style={styles.optionsContainer}>
+                                        {degreeClassificationOptions.map(
+                                            (classification) => (
+                                                <Pressable
+                                                    key={classification}
+                                                    style={styles.option}
+                                                    onPress={() =>
+                                                        handleClassification(
+                                                            classification
+                                                        )
+                                                    }
+                                                >
+                                                    <Text style={styles.optionText}>
+                                                        {classification}
+                                                    </Text>
+                                                </Pressable>
+                                            )
+                                        )}
+                                    </View>
+                                )}
+                            </View>
+
+                            <InterestSelector
+                                value={interestArea}
+                                visible={showInterestOptions}
+                                onToggle={() =>
+                                    setShowInterestOptions(!showInterestOptions)
+                                }
+                                onSelect={handleInterest}
+                            />
+                        </>
+                    )}
+
+                    {/* CONTINUE */}
+                    <Pressable
+                        style={[
+                            styles.primaryButton,
+                            !isValid && styles.primaryButtonDisabled,
+                        ]}
+                        disabled={!isValid}
+                        onPress={handleContinue}
+                    >
+                        <Text style={styles.primaryButtonText}>
+                            Continue
+                        </Text>
+
+                        <Ionicons
+                            name="arrow-forward"
+                            size={20}
+                            color="#FFFFFF"
+                        />
+                    </Pressable>
+
+                    <View style={styles.bottomSpace} />
+                </ScrollView>
+            </View>
+        </ImageBackground>
+    );
+}
+
+/* ============================================================= */
+/* INTEREST SELECTOR                                             */
+/* ============================================================= */
+
+function InterestSelector({
+    value,
+    visible,
+    onToggle,
+    onSelect,
+}: {
+    value: string;
+    visible: boolean;
+    onToggle: () => void;
+    onSelect: (value: string) => void;
+}) {
+    return (
+        <View style={styles.sectionCard}>
+            <Text style={styles.label}>
+                Interest Area
+            </Text>
+
+            <Text style={styles.helperText}>
+                What area interests you most?
+            </Text>
+
+            <Pressable
+                style={styles.selectInput}
+                onPress={onToggle}
+            >
+                <Text
+                    style={[
+                        styles.selectText,
+                        !value && styles.placeholder,
+                    ]}
+                >
+                    {value || 'Select an interest area'}
+                </Text>
+
+                <Ionicons
+                    name={
+                        visible ? 'chevron-up' : 'chevron-down'
+                    }
+                    size={20}
+                    color="#687076"
+                />
+            </Pressable>
+
+            {visible && (
+                <View style={styles.optionsContainer}>
+                    {interestOptions.map((interest) => (
+                        <Pressable
+                            key={interest}
+                            style={styles.option}
+                            onPress={() => onSelect(interest)}
+                        >
+                            <Text style={styles.optionText}>
+                                {interest}
+                            </Text>
+                        </Pressable>
+                    ))}
+                </View>
+            )}
+        </View>
+    );
+}
+
+/* ============================================================= */
+/* SUBJECT INPUT                                                 */
+/* ============================================================= */
+
+function SubjectInput({
+    label,
+    value,
+    onChange,
+}: {
+    label: string;
+    value: string;
+    onChange: (value: string) => void;
+}) {
+    return (
+        <View style={styles.sectionCard}>
+            <Text style={styles.label}>
+                {label}
+            </Text>
+
+            <Text style={styles.helperText}>
+                Enter your score.
+            </Text>
+
+            <TextInput
+                value={value}
+                onChangeText={onChange}
+                placeholder={`Enter ${label} score`}
+                placeholderTextColor="#9CA3AF"
+                keyboardType="numeric"
+                style={styles.textInput}
+                maxLength={3}
+            />
+        </View>
+    );
+}
+
+/* ============================================================= */
+/* STYLES                                                        */
+/* ============================================================= */
+
+const styles = StyleSheet.create({
+    background: {
+        flex: 1,
+        width: '100%',
+        height: '100%',
+    },
+
+    overlay: {
+        flex: 1,
+        backgroundColor: 'rgba(255,255,255,0.92)',
+    },
+
+    scroll: {
+        flex: 1,
+    },
+
+    content: {
+        paddingHorizontal: 20,
+        paddingTop: 52,
+        paddingBottom: 30,
+    },
+
+    header: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginBottom: 24,
+    },
+
+    backButton: {
+        width: 42,
+        height: 42,
+        borderRadius: 21,
+        backgroundColor: '#6247D5',
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginRight: 14,
+    },
+
+    headerTextContainer: {
+        flex: 1,
+    },
+
+    headerTitle: {
+        fontSize: 27,
+        fontWeight: '700',
+        color: '#17132D',
+    },
+
+    headerSubtitle: {
+        fontSize: 14,
+        color: '#687076',
+        marginTop: 4,
+    },
+
+    introCard: {
+        backgroundColor: '#F4F1FF',
+        borderRadius: 18,
+        padding: 18,
+        marginBottom: 18,
+        borderWidth: 1,
+        borderColor: '#E4DFFF',
+    },
+
+    introTitle: {
+        fontSize: 17,
+        fontWeight: '700',
+        color: '#241A56',
+        marginBottom: 7,
+    },
+
+    introText: {
+        fontSize: 13,
+        lineHeight: 20,
+        color: '#625F70',
+    },
+
+    sectionCard: {
+        backgroundColor: '#FFFFFF',
+        borderRadius: 18,
+        padding: 17,
+        marginBottom: 14,
+        borderWidth: 1,
+        borderColor: '#ECEAF1',
+    },
+
+    label: {
+        fontSize: 16,
+        fontWeight: '700',
+        color: '#24202F',
+        marginBottom: 5,
+    },
+
+    helperText: {
+        fontSize: 12,
+        color: '#7B7785',
+        marginBottom: 11,
+    },
+
+    textInput: {
+        height: 50,
+        borderWidth: 1,
+        borderColor: '#DDD9E8',
+        borderRadius: 12,
+        paddingHorizontal: 14,
+        fontSize: 14,
+        color: '#24202F',
+        backgroundColor: '#FAFAFC',
+    },
+
+    selectInput: {
+        minHeight: 50,
+        borderWidth: 1,
+        borderColor: '#DDD9E8',
+        borderRadius: 12,
+        paddingHorizontal: 14,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        backgroundColor: '#FAFAFC',
+    },
+
+    selectText: {
+        fontSize: 14,
+        color: '#24202F',
+    },
+
+    placeholder: {
+        color: '#9CA3AF',
+    },
+
+    optionsContainer: {
+        marginTop: 8,
+        borderWidth: 1,
+        borderColor: '#E5E2EC',
+        borderRadius: 12,
+        overflow: 'hidden',
+        backgroundColor: '#FFFFFF',
+    },
+
+    option: {
+        paddingVertical: 13,
+        paddingHorizontal: 14,
+        borderBottomWidth: 1,
+        borderBottomColor: '#F0EEF4',
+    },
+
+    optionText: {
+        fontSize: 14,
+        color: '#292533',
+    },
+
+    yearRow: {
+        flexDirection: 'row',
+        gap: 10,
+    },
+
+    yearButton: {
+        width: 54,
+        height: 48,
+        borderRadius: 12,
+        borderWidth: 1,
+        borderColor: '#DDD9E8',
+        backgroundColor: '#FAFAFC',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+
+    yearButtonSelected: {
+        backgroundColor: '#6247D5',
+        borderColor: '#6247D5',
+    },
+
+    yearText: {
+        fontSize: 15,
+        fontWeight: '600',
+        color: '#4E4A58',
+    },
+
+    yearTextSelected: {
+        color: '#FFFFFF',
+    },
+
+    primaryButton: {
+        height: 54,
+        borderRadius: 15,
+        backgroundColor: '#6247D5',
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 9,
+        marginTop: 8,
+    },
+
+    primaryButtonDisabled: {
+        backgroundColor: '#B8B3C4',
+    },
+
+    primaryButtonText: {
+        color: '#FFFFFF',
+        fontSize: 16,
+        fontWeight: '700',
+    },
+
+    emptyContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        paddingHorizontal: 25,
+    },
+
+    emptyText: {
+        textAlign: 'center',
+        fontSize: 17,
+        color: '#24202F',
+        marginBottom: 20,
+    },
+
+    bottomSpace: {
+        height: 30,
+    },
+});

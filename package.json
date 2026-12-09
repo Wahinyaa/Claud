@@ -1,0 +1,12 @@
+{
+  "name": "career-intelligence",
+  "private": true,
+  "description": "Workspace root. The Expo mobile app lives in ./mobile-app — these scripts run it from here.",
+  "scripts": {
+    "start": "npm --prefix mobile-app run start",
+    "mobile": "npm --prefix mobile-app run start",
+    "mobile:clear": "npm --prefix mobile-app run start -- --clear",
+    "mobile:tunnel": "npm --prefix mobile-app run start -- --tunnel",
+    "mobile:install": "npm --prefix mobile-app install"
+  }
+}

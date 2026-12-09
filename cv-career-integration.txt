@@ -1,0 +1,2469 @@
+
+
+========== .\backend\cv_analysis\views.py ==========
+
+import uuid
+from pathlib import Path
+
+from docx import Document
+from pypdf import PdfReader
+
+from django.shortcuts import get_object_or_404
+
+from rest_framework import status
+from rest_framework.parsers import MultiPartParser, FormParser
+from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from .models import CVAnalysis
+from .extraction import extract_cv_information
+from .evaluation import evaluate_cv
+from .skills_assessment import assess_cv_skills
+
+
+MAX_FILE_SIZE = 5 * 1024 * 1024  # 5 MB
+
+
+def extract_pdf_text(file):
+    reader = PdfReader(file)
+
+    if reader.is_encrypted:
+        raise ValueError("Password-protected PDFs are not supported.")
+
+    return "\n".join(
+        page.extract_text() or ""
+        for page in reader.pages
+    )
+
+
+def extract_docx_text(file):
+    document = Document(file)
+
+    paragraphs = [
+        paragraph.text.strip()
+        for paragraph in document.paragraphs
+        if paragraph.text.strip()
+    ]
+
+    table_text = []
+
+    for table in document.tables:
+        for row in table.rows:
+            table_text.append(
+                " | ".join(cell.text.strip() for cell in row.cells)
+            )
+
+    return "\n".join(paragraphs + table_text)
+
+
+class CVUploadView(APIView):
+    parser_classes = [MultiPartParser, FormParser]
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        uploaded_file = request.FILES.get("file")
+
+        if not uploaded_file:
+            return Response(
+                {"error": "Please select a CV file."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Validate applicant category
+        applicant_type = request.data.get(
+            "applicant_type", ""
+        ).strip().lower()
+
+        if applicant_type not in [
+            "university_student",
+            "graduate"
+        ]:
+            return Response(
+                {
+                    "error": (
+                        "Applicant type must be "
+                        "university_student or graduate."
+                    )
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Get target career
+        target_career = request.data.get(
+            "target_career", ""
+        ).strip()
+
+        if not target_career:
+            target_career = None
+
+        # Validate file extension
+        extension = Path(uploaded_file.name).suffix.lower()
+
+        if extension not in [".pdf", ".docx"]:
+            return Response(
+                {"error": "Only PDF and DOCX files are supported."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Validate file size
+        if uploaded_file.size > MAX_FILE_SIZE:
+            return Response(
+                {"error": "File size must not exceed 5 MB."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            # Step 1: Extract document text
+            if extension == ".pdf":
+                extracted_text = extract_pdf_text(uploaded_file)
+            else:
+                extracted_text = extract_docx_text(uploaded_file)
+
+            if not extracted_text.strip():
+                return Response(
+                    {
+                        "error": (
+                            "No readable text was found. "
+                            "Please upload a text-based PDF or DOCX."
+                        )
+                    },
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+            # Step 2: Extract structured CV information
+            structured_result = extract_cv_information(
+                extracted_text
+            )
+
+            # Step 3: Evaluate CV quality
+            evaluation_result = evaluate_cv(
+                extracted_result=structured_result,
+                applicant_type=applicant_type,
+                target_career=target_career
+            )
+
+            # Reset file pointer before saving original document
+            uploaded_file.seek(0)
+
+            # Step 4: Save CV and analysis to MySQL
+            cv_record = CVAnalysis.objects.create(
+                file=uploaded_file,
+                original_filename=uploaded_file.name,
+                file_type=extension.lstrip("."),
+                extracted_text=extracted_text,
+                extracted_data=structured_result,
+                analysis_results=evaluation_result,
+                status=CVAnalysis.Status.COMPLETED
+            )
+
+            # Step 5: Return complete analysis
+            return Response(
+                {
+                    "message": "CV uploaded and evaluated successfully.",
+                    "cv_id": str(cv_record.id),
+                    "filename": cv_record.original_filename,
+                    "file_type": cv_record.file_type,
+                    "status": cv_record.status,
+                    "extracted_data": structured_result,
+                    "analysis_results": evaluation_result
+                },
+                status=status.HTTP_201_CREATED
+            )
+
+        except Exception:
+            return Response(
+                {
+                    "error": (
+                        "Unable to process the CV. "
+                        "Please check the document and try again."
+                    )
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+
+class CVSkillsAssessmentView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        cv_id = request.data.get("cv_id")
+        desired_career = request.data.get("desired_career", "")
+
+        # Validate CV ID
+        if not cv_id:
+            return Response(
+                {"error": "CV ID is required."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Validate desired career
+        if (
+            not isinstance(desired_career, str)
+            or not desired_career.strip()
+        ):
+            return Response(
+                {"error": "Please select a desired career."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Validate UUID format
+        try:
+            parsed_cv_id = uuid.UUID(str(cv_id))
+        except (ValueError, TypeError, AttributeError):
+            return Response(
+                {"error": "The supplied CV ID is invalid."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Retrieve the uploaded CV
+        cv_record = get_object_or_404(
+            CVAnalysis,
+            id=parsed_cv_id
+        )
+
+        # Ensure CV processing is complete
+        if cv_record.status != CVAnalysis.Status.COMPLETED:
+            return Response(
+                {"error": "This CV has not completed processing."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Run CV-driven skills assessment
+        try:
+            result = assess_cv_skills(
+                cv_record=cv_record,
+                desired_career=desired_career.strip()
+            )
+
+            if not result.get("success"):
+                return Response(
+                    result,
+                    status=status.HTTP_404_NOT_FOUND
+                )
+
+            return Response(
+                result,
+                status=status.HTTP_200_OK
+            )
+
+        except FileNotFoundError:
+            return Response(
+                {
+                    "error": (
+                        "The career skills dataset could not be found."
+                    )
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+        except ValueError as error:
+            return Response(
+                {"error": str(error)},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        except Exception:
+            return Response(
+                {
+                    "error": (
+                        "Unable to complete the CV skills assessment."
+                    )
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+
+========== .\backend\cv_analysis\skills_assessment.py ==========
+
+import json
+import re
+from pathlib import Path
+
+from django.conf import settings
+
+
+DATASET_PATH = (
+    Path(settings.BASE_DIR).parent
+    / "mobile-app"
+    / "data"
+    / "skillGapDataset.json"
+)
+
+EVIDENCE_SECTIONS = {
+    "skills": "Skills",
+    "profile": "Professional Profile",
+    "education": "Education",
+    "experience": "Experience",
+    "projects": "Projects",
+    "certifications": "Certifications",
+    "leadership": "Leadership and Volunteering",
+    "achievements": "Achievements",
+}
+
+
+def normalise_text(value):
+    """Normalise text for consistent competency matching."""
+    value = str(value or "").lower()
+    value = value.replace("&", " and ")
+    value = re.sub(r"[^a-z0-9+#.\s/-]", " ", value)
+    return re.sub(r"\s+", " ", value).strip()
+
+
+def load_skill_gap_dataset():
+    """Load the existing mobile-app career skills dataset."""
+    if not DATASET_PATH.exists():
+        raise FileNotFoundError(
+            f"Skill-gap dataset was not found at: {DATASET_PATH}"
+        )
+
+    with DATASET_PATH.open("r", encoding="utf-8-sig") as dataset_file:
+        data = json.load(dataset_file)
+
+    if not isinstance(data, list):
+        raise ValueError("The skill-gap dataset must contain a JSON list.")
+
+    return data
+
+
+def get_structured_cv_data(cv_record):
+    """Read structured CV information stored during CV upload."""
+    extracted_data = cv_record.extracted_data or {}
+
+    return extracted_data.get("structured_data", extracted_data)
+
+
+def get_cv_evidence_sources(cv_record):
+    """
+    Build searchable CV evidence sources.
+
+    Each source retains its CV section so that a matched competency
+    can be traced back to where it appeared.
+    """
+    structured_data = get_structured_cv_data(cv_record)
+    sources = []
+
+    for key, label in EVIDENCE_SECTIONS.items():
+        content = structured_data.get(key)
+
+        if isinstance(content, list):
+            content = "\n".join(str(item) for item in content)
+        elif isinstance(content, dict):
+            content = "\n".join(
+                f"{field}: {value}"
+                for field, value in content.items()
+                if value
+            )
+
+        if isinstance(content, str) and content.strip():
+            sources.append({
+                "section": label,
+                "text": content.strip(),
+            })
+
+    # Include the full extracted CV text to catch evidence that
+    # may not have been assigned to a recognised section.
+    if cv_record.extracted_text:
+        sources.append({
+            "section": "Full CV",
+            "text": cv_record.extracted_text.strip(),
+        })
+
+    return sources
+
+
+def find_skill_evidence(skill, sources):
+    """
+    Find literal textual evidence for a skill in the CV.
+
+    This is keyword-based matching, not proof of proficiency.
+    """
+    normalised_skill = normalise_text(skill)
+
+    if not normalised_skill:
+        return []
+
+    escaped_skill = re.escape(normalised_skill)
+    pattern = re.compile(
+        rf"(?<![a-z0-9]){escaped_skill}(?![a-z0-9])"
+    )
+
+    matches = []
+    seen = set()
+
+    for source in sources:
+        normalised_content = normalise_text(source["text"])
+
+        if not pattern.search(normalised_content):
+            continue
+
+        # Keep a short original-text excerpt for traceability.
+        original_text = source["text"]
+        excerpt = original_text[:350].strip()
+
+        identity = (source["section"], normalised_content[:150])
+
+        if identity in seen:
+            continue
+
+        seen.add(identity)
+
+        matches.append({
+            "section": source["section"],
+            "excerpt": excerpt,
+        })
+
+    return matches
+
+
+def get_career_records(dataset, desired_career):
+    """Return dataset records for the selected career."""
+    target = normalise_text(desired_career)
+
+    return [
+        record
+        for record in dataset
+        if normalise_text(record.get("Desired_Career")) == target
+    ]
+
+
+def assess_cv_skills(cv_record, desired_career):
+    """
+    Compare a completed CV against the selected career's dataset skills.
+
+    The result distinguishes skills evidenced in the CV from skills
+    that were not found. Absence of evidence is not treated as proof
+    that the applicant lacks a skill.
+    """
+    if not desired_career or not desired_career.strip():
+        raise ValueError("Please provide a desired career.")
+
+    dataset = load_skill_gap_dataset()
+    career_records = get_career_records(dataset, desired_career)
+
+    if not career_records:
+        available_careers = sorted({
+            record.get("Desired_Career", "").strip()
+            for record in dataset
+            if record.get("Desired_Career")
+        })
+
+        return {
+            "success": False,
+            "message": "No dataset records were found for this career.",
+            "desired_career": desired_career,
+            "available_careers": available_careers,
+        }
+
+    sources = get_cv_evidence_sources(cv_record)
+
+    # Collect unique skills from both dataset skill fields.
+    candidate_skills = {}
+
+    for record in career_records:
+        for field in ("Current_Skill", "Missing_Skill"):
+            skill = str(record.get(field) or "").strip()
+
+            if skill:
+                key = normalise_text(skill)
+                candidate_skills.setdefault(key, skill)
+
+    demonstrated_skills = []
+    not_evidenced_skills = []
+    evidence_by_skill = {}
+
+    for key, skill in candidate_skills.items():
+        evidence = find_skill_evidence(skill, sources)
+
+        if evidence:
+            demonstrated_skills.append(skill)
+            evidence_by_skill[skill] = evidence
+        else:
+            not_evidenced_skills.append(skill)
+
+    demonstrated_keys = {
+        normalise_text(skill)
+        for skill in demonstrated_skills
+    }
+
+    not_evidenced_keys = {
+        normalise_text(skill)
+        for skill in not_evidenced_skills
+    }
+
+    # Recommend development areas only where the dataset connects
+    # an evidenced current skill to a skill not evidenced in the CV.
+    recommendations = []
+    recommendation_keys = set()
+
+    for record in career_records:
+        current_skill = str(record.get("Current_Skill") or "").strip()
+        missing_skill = str(record.get("Missing_Skill") or "").strip()
+        certification = str(
+            record.get("Recommended_Certification") or ""
+        ).strip()
+
+        current_key = normalise_text(current_skill)
+        missing_key = normalise_text(missing_skill)
+
+        if (
+            current_key in demonstrated_keys
+            and missing_key in not_evidenced_keys
+        ):
+            recommendation_key = (missing_key, normalise_text(certification))
+
+            if recommendation_key in recommendation_keys:
+                continue
+
+            recommendation_keys.add(recommendation_key)
+
+            recommendations.append({
+                "skill_to_develop": missing_skill,
+                "related_demonstrated_skill": current_skill,
+                "recommended_certification": certification or None,
+            })
+
+    return {
+        "success": True,
+        "assessment_type": "cv_based_competency_comparison",
+        "matching_method": "keyword_based_evidence_matching",
+        "desired_career": career_records[0].get(
+            "Desired_Career", desired_career
+        ),
+        "cv_id": str(cv_record.id),
+        "summary": {
+            "career_skills_identified": len(candidate_skills),
+            "demonstrated_skills": len(demonstrated_skills),
+            "skills_not_evidenced": len(not_evidenced_skills),
+            "development_recommendations": len(recommendations),
+        },
+        "demonstrated_skills": demonstrated_skills,
+        "not_evidenced_skills": not_evidenced_skills,
+        "evidence_by_skill": evidence_by_skill,
+        "development_recommendations": recommendations,
+        "interpretation_note": (
+            "A skill listed as not evidenced was not found in the CV text. "
+            "This does not establish that the applicant lacks that skill. "
+            "Keyword matching does not independently verify proficiency."
+        ),
+    }
+
+
+========== .\backend\cv_analysis\evaluation.py ==========
+
+def evaluate_cv(extracted_result, applicant_type, target_career=None):
+    """
+    Evaluate a CV for a university student or graduate.
+
+    Returns a transparent, rule-based score out of 100.
+    """
+
+    applicant_type = applicant_type.lower().strip()
+
+    if applicant_type not in ["university_student", "graduate"]:
+        raise ValueError(
+            "Applicant type must be university_student or graduate."
+        )
+
+    data = extracted_result.get("structured_data", {})
+
+    # --------------------------------------------------
+    # 1. Define stage-specific CV expectations
+    # --------------------------------------------------
+
+    if applicant_type == "university_student":
+        required_sections = [
+            "personal_details",
+            "education",
+            "skills",
+        ]
+
+        recommended_sections = [
+            "profile",
+            "projects",
+            "experience",
+            "leadership",
+            "certifications",
+            "achievements",
+        ]
+
+    else:
+        required_sections = [
+            "personal_details",
+            "education",
+            "skills",
+            "profile",
+        ]
+
+        recommended_sections = [
+            "experience",
+            "projects",
+            "certifications",
+            "achievements",
+            "leadership",
+        ]
+
+    # --------------------------------------------------
+    # 2. CV completeness: 25 points
+    # --------------------------------------------------
+
+    def has_content(section):
+        value = data.get(section)
+
+        if isinstance(value, dict):
+            return bool(
+                value.get("name")
+                and (value.get("email") or value.get("phone"))
+            )
+
+        if isinstance(value, list):
+            return len(value) > 0
+
+        return bool(str(value or "").strip())
+
+    required_score = sum(
+        1 for section in required_sections
+        if has_content(section)
+    )
+
+    recommended_score = sum(
+        1 for section in recommended_sections
+        if has_content(section)
+    )
+
+    completeness = (
+        (required_score / len(required_sections)) * 15
+        + (recommended_score / len(recommended_sections)) * 10
+    )
+
+    # --------------------------------------------------
+    # 3. Career relevance: 25 points
+    # --------------------------------------------------
+
+    cv_text = " ".join(
+        str(data.get(section, ""))
+        for section in [
+            "profile",
+            "education",
+            "skills",
+            "experience",
+            "projects",
+            "certifications",
+            "leadership",
+            "achievements",
+        ]
+    ).lower()
+
+    if target_career:
+        career_words = [
+            word.lower()
+            for word in target_career.split()
+            if len(word) > 2
+        ]
+
+        matched_words = sum(
+            1 for word in career_words
+            if word in cv_text
+        )
+
+        relevance = (
+            matched_words / len(career_words)
+        ) * 25 if career_words else 12.5
+
+    else:
+        relevance = 12.5
+
+    # --------------------------------------------------
+    # 4. Skills presentation: 20 points
+    # --------------------------------------------------
+
+    skills = data.get("skills", [])
+
+    if isinstance(skills, str):
+        skills = [skill.strip() for skill in skills.split(",")]
+
+    skill_count = len([
+        skill for skill in skills if str(skill).strip()
+    ])
+
+    skills_score = min(skill_count / 5, 1) * 20
+
+    # --------------------------------------------------
+    # 5. Evidence and achievements: 20 points
+    # --------------------------------------------------
+
+    evidence_sections = [
+        "projects",
+        "experience",
+        "leadership",
+        "achievements",
+    ]
+
+    evidence_count = sum(
+        1 for section in evidence_sections
+        if has_content(section)
+    )
+
+    evidence_score = (evidence_count / 4) * 20
+
+    # --------------------------------------------------
+    # 6. Structure and readability: 10 points
+    # --------------------------------------------------
+
+    detected_sections = extracted_result.get(
+        "sections_detected", []
+    )
+
+    section_count = len(detected_sections)
+
+    readability_score = min(section_count / 6, 1) * 10
+
+    # --------------------------------------------------
+    # 7. Calculate final score
+    # --------------------------------------------------
+
+    scores = {
+        "completeness": round(completeness, 2),
+        "career_relevance": round(relevance, 2),
+        "skills_presentation": round(skills_score, 2),
+        "evidence_and_achievements": round(evidence_score, 2),
+        "structure_and_readability": round(readability_score, 2),
+    }
+
+    total_score = round(sum(scores.values()), 2)
+
+    if total_score >= 80:
+        rating = "Excellent"
+    elif total_score >= 65:
+        rating = "Good"
+    elif total_score >= 50:
+        rating = "Needs Improvement"
+    else:
+        rating = "Weak"
+
+    # --------------------------------------------------
+    # 8. Generate improvement recommendations
+    # --------------------------------------------------
+
+    recommendations = []
+
+    for section in required_sections:
+        if not has_content(section):
+            recommendations.append(
+                f"Add or improve your {section.replace('_', ' ')} section."
+            )
+
+    for section in recommended_sections:
+        if not has_content(section):
+            recommendations.append(
+                f"Consider including {section.replace('_', ' ')} "
+                "to strengthen your CV."
+            )
+
+    if skill_count < 5:
+        recommendations.append(
+            "Include more relevant technical and transferable skills."
+        )
+
+    if target_career and relevance < 15:
+        recommendations.append(
+            "Strengthen the connection between your CV content "
+            "and your target career."
+        )
+
+    return {
+        "applicant_type": applicant_type,
+        "target_career": target_career,
+        "total_score": total_score,
+        "rating": rating,
+        "dimension_scores": scores,
+        "recommendations": recommendations,
+        "evaluation_method": "Rule-based adaptive CV evaluation",
+    }
+
+
+========== .\backend\recommendations\views.py ==========
+
+from pathlib import Path
+
+import joblib
+import pandas as pd
+
+from django.conf import settings
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+from rest_framework import status
+
+
+MODEL_DIR = Path(settings.BASE_DIR).parent / "models"
+
+
+def load_model(filename):
+    model_path = MODEL_DIR / filename
+
+    if not model_path.exists():
+        raise FileNotFoundError(f"Model file not found: {model_path}")
+
+    return joblib.load(model_path)
+
+
+course_model = load_model("Dataset1_Course_Recommendation_model.joblib")
+career_model = load_model("Dataset2_Career_Prediction_model.joblib")
+skill_gap_model = load_model("Dataset3_Skill_Gap_Analysis_model.joblib")
+readiness_model = load_model("Dataset4_Career_Readiness_model.joblib")
+
+
+def missing_fields(data, fields):
+    return [field for field in fields if field not in data]
+
+
+def error_response(error, code=status.HTTP_400_BAD_REQUEST):
+    return Response({"error": str(error)}, status=code)
+
+
+@api_view(["GET"])
+def api_status(request):
+    return Response({
+        "message": "AI Career Intelligence API is running.",
+        "models_loaded": True,
+        "available_services": [
+            "course_recommendation",
+            "career_prediction",
+            "skill_gap_analysis",
+            "career_readiness",
+        ],
+    })
+
+
+@api_view(["POST"])
+def recommend_course(request):
+    fields = [
+        "Education_Level", "KCSE_Grade", "Interest_Area", "Personality",
+        "Math", "English", "Science", "Communication", "Problem_Solving",
+    ]
+
+    missing = missing_fields(request.data, fields)
+    if missing:
+        return Response({
+            "error": "Some required fields are missing.",
+            "missing_fields": missing,
+        }, status=status.HTTP_400_BAD_REQUEST)
+
+    try:
+        student_data = {field: request.data[field] for field in fields}
+        student_data["KCSE_Grade"] = str(student_data["KCSE_Grade"]).strip().upper()
+
+        for field in ["Math", "English", "Science", "Communication", "Problem_Solving"]:
+            student_data[field] = float(student_data[field])
+
+        prediction = course_model.predict(pd.DataFrame([student_data]))[0]
+        return Response({"recommended_course": str(prediction)})
+
+    except (ValueError, TypeError) as error:
+        return error_response(f"Invalid input: {error}")
+
+
+@api_view(["POST"])
+def predict_career(request):
+    fields = [
+        "Current_Course", "Year", "Degree_Classification", "Interest_Area",
+        "Personality", "Communication", "Leadership", "Problem_Solving",
+    ]
+
+    missing = missing_fields(request.data, fields)
+    if missing:
+        return Response({
+            "error": "Some required fields are missing.",
+            "missing_fields": missing,
+        }, status=status.HTTP_400_BAD_REQUEST)
+
+    try:
+        data = {field: request.data[field] for field in fields}
+        data["Year"] = float(data["Year"])
+
+        for field in ["Communication", "Leadership", "Problem_Solving"]:
+            data[field] = float(data[field])
+
+        prediction = career_model.predict(pd.DataFrame([data]))[0]
+        return Response({"recommended_career": str(prediction)})
+
+    except (ValueError, TypeError) as error:
+        return error_response(f"Invalid input: {error}")
+
+
+@api_view(["POST"])
+def analyze_skill_gap(request):
+    fields = [
+        "Desired_Career", "Current_Skill", "Missing_Skill",
+        "Recommended_Certification",
+    ]
+
+    missing = missing_fields(request.data, fields)
+    if missing:
+        return Response({
+            "error": "Some required fields are missing.",
+            "missing_fields": missing,
+        }, status=status.HTTP_400_BAD_REQUEST)
+
+    try:
+        data = {
+            field: str(request.data[field]).strip()
+            for field in fields
+        }
+
+        career = data["Desired_Career"]
+        current = data["Current_Skill"]
+        missing_skill = data["Missing_Skill"]
+        certification = data["Recommended_Certification"]
+
+        data.update({
+            "Career_Length": len(career),
+            "Current_Skill_Length": len(current),
+            "Missing_Skill_Length": len(missing_skill),
+            "Certification_Length": len(certification),
+            "Career_Word_Count": len(career.split()),
+            "Current_Skill_Word_Count": len(current.split()),
+            "Missing_Skill_Word_Count": len(missing_skill.split()),
+            "Certification_Word_Count": len(certification.split()),
+            "Skill_Length_Difference": len(missing_skill) - len(current),
+            "Total_Skill_Text_Length": len(current) + len(missing_skill) + len(certification),
+            "Career_CurrentSkill": f"{career} | {current}",
+            "Career_MissingSkill": f"{career} | {missing_skill}",
+            "Current_MissingSkill": f"{current} | {missing_skill}",
+            "Career_Certification": f"{career} | {certification}",
+            "Missing_Certification": f"{missing_skill} | {certification}",
+            "CurrentSkill_Certification": f"{current} | {certification}",
+            "Complete_Skill_Profile": f"{career} | {current} | {missing_skill} | {certification}",
+        })
+
+        prediction = skill_gap_model.predict(pd.DataFrame([data]))[0]
+        return Response({"skill_gap_level": str(prediction)})
+
+    except (ValueError, TypeError) as error:
+        return error_response(f"Invalid input: {error}")
+
+
+@api_view(["POST"])
+def assess_readiness(request):
+    fields = [
+        "CV_Quality", "Interview_Readiness", "Certification",
+        "Internship", "Communication", "Leadership",
+    ]
+
+    missing = missing_fields(request.data, fields)
+    if missing:
+        return Response({
+            "error": "Some required fields are missing.",
+            "missing_fields": missing,
+        }, status=status.HTTP_400_BAD_REQUEST)
+
+    try:
+        data = {field: request.data[field] for field in fields}
+
+        for field in ["Communication", "Leadership"]:
+            data[field] = float(data[field])
+
+        prediction = readiness_model.predict(pd.DataFrame([data]))[0]
+        return Response({"readiness_status": str(prediction)})
+
+    except (ValueError, TypeError) as error:
+        return error_response(f"Invalid input: {error}")
+
+
+========== .\mobile-app\app\onboarding\skill-gap.tsx ==========
+
+import React, { useMemo, useState } from 'react';
+import {
+    ActivityIndicator,
+    ImageBackground,
+    Modal,
+    Pressable,
+    SafeAreaView,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    View,
+    FlatList,
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+
+import skillGapDataset from '../../data/skillGapDataset.json';
+import { useOnboarding } from '../context/OnboardingContext';
+
+const API_BASE_URL = 'http://192.168.1.111:8001';
+const backgroundImage = require('../../assets/images/backgrounds/patterns4.jpeg');
+
+type SkillGapRecord = {
+    Desired_Career: string;
+    Current_Skill: string;
+    Missing_Skill: string;
+    Recommended_Certification: string;
+    observed_skill_gap_levels: string[];
+};
+
+type EvidenceItem = {
+    section: string;
+    excerpt: string;
+};
+
+type DevelopmentRecommendation = {
+    skill_to_develop: string;
+    related_demonstrated_skill: string;
+    recommended_certification: string;
+};
+
+type AssessmentSummary = {
+    career_skills_identified: number;
+    demonstrated_skills: number;
+    skills_not_evidenced: number;
+    development_recommendations: number;
+};
+
+type AssessmentResult = {
+    success: boolean;
+    assessment_type: string;
+    matching_method: string;
+    desired_career: string;
+    cv_id: string;
+    summary: AssessmentSummary;
+    demonstrated_skills: string[];
+    not_evidenced_skills: string[];
+    evidence_by_skill: Record<string, EvidenceItem[]>;
+    development_recommendations: DevelopmentRecommendation[];
+    interpretation_note: string;
+};
+
+type PickerType = 'career' | null;
+
+const dataset = skillGapDataset as SkillGapRecord[];
+
+function unique(values: string[]) {
+    return [...new Set(values.filter(Boolean))].sort((a, b) =>
+        a.localeCompare(b)
+    );
+}
+
+export default function SkillGapScreen() {
+    const router = useRouter();
+
+    const {
+        journey,
+        cvId,
+        cvFilename,
+    } = useOnboarding();
+
+    const [career, setCareer] = useState('');
+    const [picker, setPicker] = useState<PickerType>(null);
+    const [search, setSearch] = useState('');
+
+    const [loading, setLoading] = useState(false);
+    const [assessment, setAssessment] =
+        useState<AssessmentResult | null>(null);
+    const [error, setError] = useState('');
+
+    const isEligible =
+        journey === 'university' || journey === 'graduate';
+
+    const careers = useMemo(
+        () => unique(dataset.map(item => item.Desired_Career)),
+        []
+    );
+
+    const pickerOptions = useMemo(() => {
+        const query = search.trim().toLowerCase();
+
+        return careers.filter(item =>
+            item.toLowerCase().includes(query)
+        );
+    }, [careers, search]);
+
+    const openPicker = () => {
+        setSearch('');
+        setPicker('career');
+    };
+
+    const closePicker = () => {
+        setPicker(null);
+        setSearch('');
+    };
+
+    const selectCareer = (value: string) => {
+        setCareer(value);
+        setAssessment(null);
+        setError('');
+        closePicker();
+    };
+
+    const analyzeSkillGap = async () => {
+        if (!cvId) {
+            setError(
+                'No uploaded CV was found. Please return to the CV upload step and upload your CV again.'
+            );
+            return;
+        }
+
+        if (!career) {
+            setError('Please select your desired career.');
+            return;
+        }
+
+        setLoading(true);
+        setError('');
+        setAssessment(null);
+
+        try {
+            const response = await fetch(
+                `${API_BASE_URL}/api/cv/skills-assessment/`,
+                {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        cv_id: cvId,
+                        desired_career: career,
+                    }),
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.error ||
+                    'Unable to complete your CV skills assessment.'
+                );
+            }
+
+            if (
+                !data.success ||
+                !data.summary ||
+                !Array.isArray(data.demonstrated_skills) ||
+                !Array.isArray(data.not_evidenced_skills)
+            ) {
+                throw new Error(
+                    'The server returned an incomplete assessment. Please try again.'
+                );
+            }
+
+            setAssessment(data as AssessmentResult);
+        } catch (err) {
+            setError(
+                err instanceof Error
+                    ? err.message
+                    : 'Unable to connect to the server. Please try again.'
+            );
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const resetAnalysis = () => {
+        setAssessment(null);
+        setError('');
+    };
+
+    const startNewCareerAssessment = () => {
+        setCareer('');
+        setAssessment(null);
+        setError('');
+    };
+
+    if (!isEligible) {
+        return (
+            <ImageBackground
+                source={backgroundImage}
+                style={styles.background}
+                resizeMode="cover"
+            >
+                <SafeAreaView style={styles.safeArea}>
+                    <View style={styles.overlay} />
+
+                    <View style={styles.unavailableContainer}>
+                        <Ionicons
+                            name="school-outline"
+                            size={38}
+                            color="#A995FF"
+                        />
+
+                        <Text style={styles.title}>
+                            CV Skills Assessment
+                        </Text>
+
+                        <Text style={styles.subtitle}>
+                            This assessment is designed for university
+                            students and graduates.
+                        </Text>
+
+                        <Pressable
+                            style={styles.backButton}
+                            onPress={() => router.back()}
+                        >
+                            <Text style={styles.buttonText}>
+                                Go Back
+                            </Text>
+                        </Pressable>
+                    </View>
+                </SafeAreaView>
+            </ImageBackground>
+        );
+    }
+
+    return (
+        <ImageBackground
+            source={backgroundImage}
+            style={styles.background}
+            resizeMode="cover"
+        >
+            <SafeAreaView style={styles.safeArea}>
+                <View style={styles.overlay} />
+
+                <ScrollView
+                    contentContainerStyle={styles.scrollContent}
+                    keyboardShouldPersistTaps="handled"
+                    showsVerticalScrollIndicator={false}
+                >
+                    <View style={styles.topBar}>
+                        <Pressable
+                            onPress={() => router.back()}
+                            style={styles.backIcon}
+                        >
+                            <Ionicons
+                                name="arrow-back"
+                                size={19}
+                                color="#FFFFFF"
+                            />
+                        </Pressable>
+
+                        <Text style={styles.stepLabel}>
+                            CAREER DEVELOPMENT
+                        </Text>
+                    </View>
+
+                    <View style={styles.headingContainer}>
+                        <View style={styles.iconCircle}>
+                            <Ionicons
+                                name="trending-up-outline"
+                                size={23}
+                                color="#FFFFFF"
+                            />
+                        </View>
+
+                        <Text style={styles.heading}>
+                            Understand your skill gaps.
+                        </Text>
+
+                        <Text style={styles.headingDescription}>
+                            We analyse the skills and experience documented
+                            in your CV against the requirements associated
+                            with your desired career.
+                        </Text>
+                    </View>
+
+                    <View style={styles.card}>
+                        <View style={styles.cardHeader}>
+                            <View style={styles.sectionNumber}>
+                                <Text style={styles.sectionNumberText}>
+                                    01
+                                </Text>
+                            </View>
+
+                            <View style={styles.cardHeaderText}>
+                                <Text style={styles.cardTitle}>
+                                    Your uploaded CV
+                                </Text>
+
+                                <Text style={styles.cardDescription}>
+                                    Your assessment is based on your uploaded
+                                    document.
+                                </Text>
+                            </View>
+
+                            <Ionicons
+                                name="checkmark-circle"
+                                size={22}
+                                color="#279D83"
+                            />
+                        </View>
+
+                        <View style={styles.cvFileContainer}>
+                            <View style={styles.cvFileIcon}>
+                                <Ionicons
+                                    name="document-text-outline"
+                                    size={23}
+                                    color="#6952D8"
+                                />
+                            </View>
+
+                            <View style={styles.cvFileText}>
+                                <Text style={styles.cvFileName}>
+                                    {cvFilename || 'Uploaded CV'}
+                                </Text>
+
+                                <Text style={styles.cvFileStatus}>
+                                    CV available for assessment
+                                </Text>
+                            </View>
+                        </View>
+
+                        {!cvId && (
+                            <Text style={styles.cvWarning}>
+                                No CV record is available. Return to the
+                                upload step before continuing.
+                            </Text>
+                        )}
+                    </View>
+
+                    <View style={styles.card}>
+                        <View style={styles.cardHeader}>
+                            <View style={styles.sectionNumber}>
+                                <Text style={styles.sectionNumberText}>
+                                    02
+                                </Text>
+                            </View>
+
+                            <View style={styles.cardHeaderText}>
+                                <Text style={styles.cardTitle}>
+                                    Career direction
+                                </Text>
+
+                                <Text style={styles.cardDescription}>
+                                    Which career are you working towards?
+                                </Text>
+                            </View>
+                        </View>
+
+                        <Text style={styles.fieldLabel}>
+                            DESIRED CAREER
+                        </Text>
+
+                        <Pressable
+                            style={styles.selectButton}
+                            onPress={openPicker}
+                        >
+                            <Text
+                                style={[
+                                    styles.selectText,
+                                    !career && styles.placeholder,
+                                ]}
+                            >
+                                {career || 'Select your desired career'}
+                            </Text>
+
+                            <Ionicons
+                                name="chevron-down"
+                                size={18}
+                                color="#777184"
+                            />
+                        </Pressable>
+
+                        <Text style={styles.sourceNote}>
+                            Choose from {careers.length} career options
+                            available in the career skills dataset.
+                        </Text>
+                    </View>
+
+                    <View style={styles.processCard}>
+                        <View style={styles.processIcon}>
+                            <Ionicons
+                                name="analytics-outline"
+                                size={21}
+                                color="#7657E8"
+                            />
+                        </View>
+
+                        <View style={styles.processText}>
+                            <Text style={styles.processTitle}>
+                                CV-based skills assessment
+                            </Text>
+
+                            <Text style={styles.processDescription}>
+                                Your CV will be checked for documented
+                                evidence of skills associated with your
+                                selected career.
+                            </Text>
+                        </View>
+                    </View>
+
+                    {error !== '' && (
+                        <View style={styles.errorBox}>
+                            <Ionicons
+                                name="alert-circle-outline"
+                                size={19}
+                                color="#C13F50"
+                            />
+
+                            <Text style={styles.errorText}>
+                                {error}
+                            </Text>
+                        </View>
+                    )}
+
+                    <Pressable
+                        style={[
+                            styles.analyzeButton,
+                            (!career || !cvId || loading) &&
+                                styles.buttonDisabled,
+                        ]}
+                        disabled={!career || !cvId || loading}
+                        onPress={analyzeSkillGap}
+                    >
+                        {loading ? (
+                            <>
+                                <ActivityIndicator color="#FFFFFF" />
+
+                                <Text style={styles.buttonText}>
+                                    Analysing your CV...
+                                </Text>
+                            </>
+                        ) : (
+                            <>
+                                <Ionicons
+                                    name="analytics-outline"
+                                    size={18}
+                                    color="#FFFFFF"
+                                />
+
+                                <Text style={styles.buttonText}>
+                                    Analyse My CV Skills
+                                </Text>
+
+                                <Ionicons
+                                    name="arrow-forward"
+                                    size={17}
+                                    color="#FFFFFF"
+                                />
+                            </>
+                        )}
+                    </Pressable>
+
+                    {assessment && (
+                        <View style={styles.resultsContainer}>
+                            <View style={styles.resultsHeading}>
+                                <Ionicons
+                                    name="checkmark-circle"
+                                    size={23}
+                                    color="#279D83"
+                                />
+
+                                <Text style={styles.resultsTitle}>
+                                    Assessment completed
+                                </Text>
+                            </View>
+
+                            <Text style={styles.resultsSubtitle}>
+                                Career assessment for {assessment.desired_career}
+                            </Text>
+
+                            <View style={styles.summaryGrid}>
+                                <View style={styles.summaryCard}>
+                                    <Text style={styles.summaryNumber}>
+                                        {assessment.summary.career_skills_identified}
+                                    </Text>
+
+                                    <Text style={styles.summaryLabel}>
+                                        Career skills identified
+                                    </Text>
+                                </View>
+
+                                <View style={styles.summaryCard}>
+                                    <Text style={[
+                                        styles.summaryNumber,
+                                        { color: '#279D83' },
+                                    ]}>
+                                        {assessment.summary.demonstrated_skills}
+                                    </Text>
+
+                                    <Text style={styles.summaryLabel}>
+                                        Demonstrated
+                                    </Text>
+                                </View>
+
+                                <View style={styles.summaryCard}>
+                                    <Text style={[
+                                        styles.summaryNumber,
+                                        { color: '#D99A35' },
+                                    ]}>
+                                        {assessment.summary.skills_not_evidenced}
+                                    </Text>
+
+                                    <Text style={styles.summaryLabel}>
+                                        Not evidenced
+                                    </Text>
+                                </View>
+
+                                <View style={styles.summaryCard}>
+                                    <Text style={[
+                                        styles.summaryNumber,
+                                        { color: '#6952D8' },
+                                    ]}>
+                                        {assessment.summary.development_recommendations}
+                                    </Text>
+
+                                    <Text style={styles.summaryLabel}>
+                                        Recommendations
+                                    </Text>
+                                </View>
+                            </View>
+
+                            <View style={styles.resultSection}>
+                                <View style={styles.resultSectionHeader}>
+                                    <Ionicons
+                                        name="checkmark-circle-outline"
+                                        size={20}
+                                        color="#279D83"
+                                    />
+
+                                    <Text style={styles.resultSectionTitle}>
+                                        Demonstrated skills
+                                    </Text>
+                                </View>
+
+                                <Text style={styles.sectionDescription}>
+                                    Skills for which matching evidence was
+                                    identified in your CV.
+                                </Text>
+
+                                {assessment.demonstrated_skills.length > 0 ? (
+                                    assessment.demonstrated_skills.map(
+                                        (skill, index) => (
+                                            <View
+                                                key={`${skill}-${index}`}
+                                                style={styles.skillItem}
+                                            >
+                                                <Ionicons
+                                                    name="checkmark-circle"
+                                                    size={17}
+                                                    color="#279D83"
+                                                />
+
+                                                <Text style={styles.skillText}>
+                                                    {skill}
+                                                </Text>
+                                            </View>
+                                        )
+                                    )
+                                ) : (
+                                    <Text style={styles.emptyResult}>
+                                        No matching skill evidence was
+                                        identified in the CV.
+                                    </Text>
+                                )}
+                            </View>
+
+                            <View style={styles.resultSection}>
+                                <View style={styles.resultSectionHeader}>
+                                    <Ionicons
+                                        name="alert-circle-outline"
+                                        size={20}
+                                        color="#D99A35"
+                                    />
+
+                                    <Text style={styles.resultSectionTitle}>
+                                        Skills not evidenced
+                                    </Text>
+                                </View>
+
+                                <Text style={styles.sectionDescription}>
+                                    These career-related skills were not
+                                    identified in the text of your CV.
+                                </Text>
+
+                                {assessment.not_evidenced_skills.length > 0 ? (
+                                    assessment.not_evidenced_skills.map(
+                                        (skill, index) => (
+                                            <View
+                                                key={`${skill}-${index}`}
+                                                style={styles.skillItem}
+                                            >
+                                                <Ionicons
+                                                    name="ellipse-outline"
+                                                    size={16}
+                                                    color="#D99A35"
+                                                />
+
+                                                <Text style={styles.skillText}>
+                                                    {skill}
+                                                </Text>
+                                            </View>
+                                        )
+                                    )
+                                ) : (
+                                    <Text style={styles.emptyResult}>
+                                        No additional skills were identified
+                                        as not evidenced.
+                                    </Text>
+                                )}
+                            </View>
+
+                            <View style={styles.resultSection}>
+                                <View style={styles.resultSectionHeader}>
+                                    <Ionicons
+                                        name="document-text-outline"
+                                        size={20}
+                                        color="#6952D8"
+                                    />
+
+                                    <Text style={styles.resultSectionTitle}>
+                                        Evidence from your CV
+                                    </Text>
+                                </View>
+
+                                <Text style={styles.sectionDescription}>
+                                    Supporting text identified by the
+                                    assessment.
+                                </Text>
+
+                                {assessment.demonstrated_skills.map(
+                                    (skill, index) => {
+                                        const evidence =
+                                            assessment.evidence_by_skill?.[skill] || [];
+
+                                        return (
+                                            <View
+                                                key={`${skill}-evidence-${index}`}
+                                                style={styles.evidenceCard}
+                                            >
+                                                <Text style={styles.evidenceSkill}>
+                                                    {skill}
+                                                </Text>
+
+                                                {evidence.length > 0 ? (
+                                                    evidence.map(
+                                                        (item, evidenceIndex) => (
+                                                            <View
+                                                                key={`${skill}-${evidenceIndex}`}
+                                                                style={styles.evidenceItem}
+                                                            >
+                                                                <Text style={styles.evidenceSection}>
+                                                                    {item.section}
+                                                                </Text>
+
+                                                                <Text style={styles.evidenceExcerpt}>
+                                                                    {item.excerpt}
+                                                                </Text>
+                                                            </View>
+                                                        )
+                                                    )
+                                                ) : (
+                                                    <Text style={styles.evidenceExcerpt}>
+                                                        Matching evidence was
+                                                        identified, but no
+                                                        supporting excerpt was
+                                                        returned.
+                                                    </Text>
+                                                )}
+                                            </View>
+                                        );
+                                    }
+                                )}
+
+                                {assessment.demonstrated_skills.length === 0 && (
+                                    <Text style={styles.emptyResult}>
+                                        No supporting evidence is available
+                                        to display.
+                                    </Text>
+                                )}
+                            </View>
+
+                            <View style={styles.resultSection}>
+                                <View style={styles.resultSectionHeader}>
+                                    <Ionicons
+                                        name="bulb-outline"
+                                        size={20}
+                                        color="#6952D8"
+                                    />
+
+                                    <Text style={styles.resultSectionTitle}>
+                                        Development recommendations
+                                    </Text>
+                                </View>
+
+                                <Text style={styles.sectionDescription}>
+                                    Suggested development areas and
+                                    certifications from the career dataset.
+                                </Text>
+
+                                {assessment.development_recommendations.length > 0 ? (
+                                    assessment.development_recommendations.map(
+                                        (recommendation, index) => (
+                                            <View
+                                                key={`${recommendation.skill_to_develop}-${recommendation.recommended_certification}-${index}`}
+                                                style={styles.recommendationCard}
+                                            >
+                                                <Text style={styles.recommendationLabel}>
+                                                    SKILL TO DEVELOP
+                                                </Text>
+
+                                                <Text style={styles.recommendationSkill}>
+                                                    {recommendation.skill_to_develop}
+                                                </Text>
+
+                                                {recommendation.related_demonstrated_skill ? (
+                                                    <>
+                                                        <Text style={styles.recommendationLabel}>
+                                                            RELATED DEMONSTRATED SKILL
+                                                        </Text>
+
+                                                        <Text style={styles.relatedSkill}>
+                                                            {recommendation.related_demonstrated_skill}
+                                                        </Text>
+                                                    </>
+                                                ) : null}
+
+                                                {recommendation.recommended_certification ? (
+                                                    <>
+                                                        <View style={styles.recommendationDivider} />
+
+                                                        <View style={styles.certificationRow}>
+                                                            <Ionicons
+                                                                name="ribbon-outline"
+                                                                size={19}
+                                                                color="#279D83"
+                                                            />
+
+                                                            <View style={styles.certificationText}>
+                                                                <Text style={styles.recommendationLabel}>
+                                                                    SUGGESTED CERTIFICATION
+                                                                </Text>
+
+                                                                <Text style={styles.certificationTitle}>
+                                                                    {recommendation.recommended_certification}
+                                                                </Text>
+                                                            </View>
+                                                        </View>
+                                                    </>
+                                                ) : null}
+                                            </View>
+                                        )
+                                    )
+                                ) : (
+                                    <Text style={styles.emptyResult}>
+                                        No development recommendations were
+                                        returned for this career assessment.
+                                    </Text>
+                                )}
+                            </View>
+
+                            <View style={styles.interpretationBox}>
+                                <Ionicons
+                                    name="information-circle-outline"
+                                    size={20}
+                                    color="#6952D8"
+                                />
+
+                                <View style={styles.interpretationContent}>
+                                    <Text style={styles.interpretationTitle}>
+                                        Understanding your results
+                                    </Text>
+
+                                    <Text style={styles.interpretationText}>
+                                        {assessment.interpretation_note}
+                                    </Text>
+                                </View>
+                            </View>
+
+                            <Text style={styles.methodNote}>
+                                Assessment method: keyword-based CV evidence
+                                matching. This assessment does not independently
+                                verify skill proficiency.
+                            </Text>
+
+                            <Pressable
+                                style={styles.resetButton}
+                                onPress={resetAnalysis}
+                            >
+                                <Ionicons
+                                    name="refresh-outline"
+                                    size={16}
+                                    color="#6952D8"
+                                />
+
+                                <Text style={styles.resetText}>
+                                    Re-run assessment
+                                </Text>
+                            </Pressable>
+
+                            <Pressable
+                                style={styles.newCareerButton}
+                                onPress={startNewCareerAssessment}
+                            >
+                                <Text style={styles.newCareerButtonText}>
+                                    Assess another career
+                                </Text>
+                            </Pressable>
+                        </View>
+                    )}
+
+                    <View style={styles.footer}>
+                        <Ionicons
+                            name="shield-checkmark-outline"
+                            size={14}
+                            color="#A995FF"
+                        />
+
+                        <Text style={styles.footerText}>
+                            Powered by your Career Intelligence dataset
+                        </Text>
+                    </View>
+                </ScrollView>
+
+                <Modal
+                    visible={picker !== null}
+                    transparent
+                    animationType="slide"
+                    onRequestClose={closePicker}
+                >
+                    <View style={styles.modalOverlay}>
+                        <View style={styles.modalContainer}>
+                            <View style={styles.modalHeader}>
+                                <Text style={styles.modalTitle}>
+                                    Choose a career
+                                </Text>
+
+                                <Pressable onPress={closePicker}>
+                                    <Ionicons
+                                        name="close-circle"
+                                        size={25}
+                                        color="#777184"
+                                    />
+                                </Pressable>
+                            </View>
+
+                            <View style={styles.searchContainer}>
+                                <Ionicons
+                                    name="search-outline"
+                                    size={18}
+                                    color="#898394"
+                                />
+
+                                <TextInput
+                                    style={styles.searchInput}
+                                    value={search}
+                                    onChangeText={setSearch}
+                                    placeholder="Search careers..."
+                                    placeholderTextColor="#A39EAA"
+                                />
+                            </View>
+
+                            <FlatList
+                                data={pickerOptions}
+                                keyExtractor={item => item}
+                                keyboardShouldPersistTaps="handled"
+                                ListEmptyComponent={
+                                    <Text style={styles.emptyText}>
+                                        No matching careers found.
+                                    </Text>
+                                }
+                                renderItem={({ item }) => (
+                                    <Pressable
+                                        style={styles.optionItem}
+                                        onPress={() => selectCareer(item)}
+                                    >
+                                        <Text style={styles.optionText}>
+                                            {item}
+                                        </Text>
+
+                                        <Ionicons
+                                            name="chevron-forward"
+                                            size={16}
+                                            color="#A39EAA"
+                                        />
+                                    </Pressable>
+                                )}
+                            />
+                        </View>
+                    </View>
+                </Modal>
+            </SafeAreaView>
+        </ImageBackground>
+    );
+}
+
+const styles = StyleSheet.create({
+    background: {
+        flex: 1,
+    },
+    safeArea: {
+        flex: 1,
+    },
+    overlay: {
+        ...StyleSheet.absoluteFill,
+        backgroundColor: 'rgba(7, 10, 28, 0.78)',
+    },
+    scrollContent: {
+        paddingHorizontal: 18,
+        paddingTop: 12,
+        paddingBottom: 35,
+    },
+    topBar: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+        marginBottom: 22,
+    },
+    backIcon: {
+        width: 35,
+        height: 35,
+        borderRadius: 12,
+        backgroundColor: 'rgba(255,255,255,0.12)',
+        borderWidth: 1,
+        borderColor: 'rgba(255,255,255,0.18)',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    stepLabel: {
+        color: '#A995FF',
+        fontSize: 9,
+        fontFamily: 'Poppins_600SemiBold',
+        letterSpacing: 1.2,
+    },
+    headingContainer: {
+        marginBottom: 22,
+    },
+    iconCircle: {
+        width: 43,
+        height: 43,
+        borderRadius: 14,
+        backgroundColor: '#7657E8',
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginBottom: 13,
+    },
+    heading: {
+        color: '#FFFFFF',
+        fontSize: 27,
+        lineHeight: 36,
+        fontFamily: 'Poppins_600SemiBold',
+    },
+    headingDescription: {
+        color: '#C1C2CE',
+        fontSize: 11,
+        lineHeight: 19,
+        fontFamily: 'Poppins_400Regular',
+        marginTop: 7,
+        maxWidth: 320,
+    },
+    card: {
+        backgroundColor: 'rgba(255,255,255,0.96)',
+        borderRadius: 19,
+        borderWidth: 1,
+        borderColor: 'rgba(255,255,255,0.3)',
+        padding: 16,
+        marginBottom: 14,
+    },
+    cardHeader: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginBottom: 17,
+    },
+    sectionNumber: {
+        width: 34,
+        height: 34,
+        borderRadius: 11,
+        backgroundColor: '#6952D8',
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginRight: 11,
+    },
+    sectionNumberText: {
+        color: '#FFFFFF',
+        fontSize: 11,
+        fontFamily: 'Poppins_600SemiBold',
+    },
+    cardHeaderText: {
+        flex: 1,
+    },
+    cardTitle: {
+        color: '#292637',
+        fontSize: 12,
+        fontFamily: 'Poppins_600SemiBold',
+    },
+    cardDescription: {
+        color: '#898692',
+        fontSize: 9,
+        fontFamily: 'Poppins_400Regular',
+        marginTop: 3,
+    },
+    cvFileContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: '#F7F5FB',
+        borderRadius: 12,
+        padding: 11,
+    },
+    cvFileIcon: {
+        width: 39,
+        height: 39,
+        borderRadius: 11,
+        backgroundColor: '#EEE9FF',
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginRight: 11,
+    },
+    cvFileText: {
+        flex: 1,
+    },
+    cvFileName: {
+        color: '#302D3D',
+        fontSize: 10,
+        fontFamily: 'Poppins_600SemiBold',
+    },
+    cvFileStatus: {
+        color: '#279D83',
+        fontSize: 8,
+        fontFamily: 'Poppins_500Medium',
+        marginTop: 4,
+    },
+    cvWarning: {
+        color: '#A83242',
+        fontSize: 9,
+        lineHeight: 15,
+        fontFamily: 'Poppins_500Medium',
+        marginTop: 10,
+    },
+    fieldLabel: {
+        color: '#625C70',
+        fontSize: 9,
+        fontFamily: 'Poppins_600SemiBold',
+        letterSpacing: 0.6,
+        marginBottom: 7,
+    },
+    selectButton: {
+        minHeight: 48,
+        borderRadius: 12,
+        borderWidth: 1,
+        borderColor: '#E3E0E9',
+        backgroundColor: '#FAF9FC',
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingHorizontal: 13,
+    },
+    selectText: {
+        flex: 1,
+        color: '#302D3D',
+        fontSize: 10,
+        fontFamily: 'Poppins_500Medium',
+        marginRight: 8,
+    },
+    placeholder: {
+        color: '#96929F',
+        fontFamily: 'Poppins_400Regular',
+    },
+    sourceNote: {
+        color: '#898692',
+        fontSize: 8,
+        fontFamily: 'Poppins_400Regular',
+        marginTop: 9,
+        lineHeight: 13,
+    },
+    processCard: {
+        backgroundColor: 'rgba(255,255,255,0.96)',
+        borderRadius: 16,
+        padding: 14,
+        marginBottom: 14,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 11,
+    },
+    processIcon: {
+        width: 39,
+        height: 39,
+        borderRadius: 12,
+        backgroundColor: '#EEE9FF',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    processText: {
+        flex: 1,
+    },
+    processTitle: {
+        color: '#302D3D',
+        fontSize: 10,
+        fontFamily: 'Poppins_600SemiBold',
+    },
+    processDescription: {
+        color: '#898692',
+        fontSize: 8,
+        lineHeight: 14,
+        fontFamily: 'Poppins_400Regular',
+        marginTop: 4,
+    },
+    analyzeButton: {
+        minHeight: 51,
+        borderRadius: 13,
+        backgroundColor: '#6952D8',
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexDirection: 'row',
+        gap: 10,
+        marginTop: 3,
+        marginBottom: 15,
+        paddingHorizontal: 15,
+    },
+    buttonDisabled: {
+        opacity: 0.48,
+    },
+    buttonText: {
+        color: '#FFFFFF',
+        fontSize: 11,
+        fontFamily: 'Poppins_600SemiBold',
+    },
+    errorBox: {
+        backgroundColor: '#FFF0F1',
+        borderColor: '#F3C7CC',
+        borderWidth: 1,
+        borderRadius: 12,
+        padding: 12,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+        marginBottom: 12,
+    },
+    errorText: {
+        flex: 1,
+        color: '#A83242',
+        fontSize: 9,
+        fontFamily: 'Poppins_500Medium',
+        lineHeight: 15,
+    },
+    resultsContainer: {
+        backgroundColor: '#FFFFFF',
+        borderRadius: 18,
+        padding: 16,
+        marginBottom: 14,
+        borderWidth: 1,
+        borderColor: '#E3E0E9',
+    },
+    resultsHeading: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+        marginBottom: 5,
+    },
+    resultsTitle: {
+        color: '#292637',
+        fontSize: 14,
+        fontFamily: 'Poppins_600SemiBold',
+    },
+    resultsSubtitle: {
+        color: '#898692',
+        fontSize: 9,
+        lineHeight: 15,
+        fontFamily: 'Poppins_400Regular',
+        marginBottom: 15,
+    },
+    summaryGrid: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: 8,
+        marginBottom: 17,
+    },
+    summaryCard: {
+        width: '48%',
+        flexGrow: 1,
+        backgroundColor: '#F7F5FB',
+        borderRadius: 12,
+        padding: 12,
+        minHeight: 76,
+        justifyContent: 'center',
+    },
+    summaryNumber: {
+        color: '#6952D8',
+        fontSize: 22,
+        fontFamily: 'Poppins_600SemiBold',
+    },
+    summaryLabel: {
+        color: '#777184',
+        fontSize: 8,
+        lineHeight: 13,
+        fontFamily: 'Poppins_500Medium',
+        marginTop: 3,
+    },
+    resultSection: {
+        borderTopWidth: 1,
+        borderTopColor: '#EEEAF2',
+        paddingTop: 15,
+        marginTop: 3,
+        marginBottom: 7,
+    },
+    resultSectionHeader: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+    },
+    resultSectionTitle: {
+        color: '#292637',
+        fontSize: 11,
+        fontFamily: 'Poppins_600SemiBold',
+    },
+    sectionDescription: {
+        color: '#898692',
+        fontSize: 8,
+        lineHeight: 14,
+        fontFamily: 'Poppins_400Regular',
+        marginTop: 5,
+        marginBottom: 9,
+    },
+    skillItem: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 9,
+        paddingVertical: 8,
+        borderBottomWidth: 1,
+        borderBottomColor: '#F0EDF4',
+    },
+    skillText: {
+        flex: 1,
+        color: '#302D3D',
+        fontSize: 10,
+        fontFamily: 'Poppins_500Medium',
+    },
+    emptyResult: {
+        color: '#898692',
+        fontSize: 9,
+        lineHeight: 15,
+        fontFamily: 'Poppins_400Regular',
+        paddingVertical: 8,
+    },
+    evidenceCard: {
+        backgroundColor: '#F8F7FC',
+        borderRadius: 11,
+        padding: 11,
+        marginBottom: 9,
+    },
+    evidenceSkill: {
+        color: '#6952D8',
+        fontSize: 10,
+        fontFamily: 'Poppins_600SemiBold',
+        marginBottom: 7,
+    },
+    evidenceItem: {
+        borderLeftWidth: 2,
+        borderLeftColor: '#B8A8F4',
+        paddingLeft: 9,
+        marginTop: 5,
+    },
+    evidenceSection: {
+        color: '#625C70',
+        fontSize: 8,
+        fontFamily: 'Poppins_600SemiBold',
+        marginBottom: 3,
+        textTransform: 'capitalize',
+    },
+    evidenceExcerpt: {
+        color: '#777184',
+        fontSize: 8,
+        lineHeight: 14,
+        fontFamily: 'Poppins_400Regular',
+    },
+    recommendationCard: {
+        backgroundColor: '#F8F7FC',
+        borderRadius: 12,
+        padding: 12,
+        marginBottom: 9,
+        borderWidth: 1,
+        borderColor: '#EEEAF2',
+    },
+    recommendationLabel: {
+        color: '#898692',
+        fontSize: 7,
+        fontFamily: 'Poppins_600SemiBold',
+        letterSpacing: 0.6,
+        marginBottom: 4,
+    },
+    recommendationSkill: {
+        color: '#302D3D',
+        fontSize: 11,
+        fontFamily: 'Poppins_600SemiBold',
+        marginBottom: 10,
+    },
+    relatedSkill: {
+        color: '#279D83',
+        fontSize: 9,
+        fontFamily: 'Poppins_500Medium',
+        marginBottom: 4,
+    },
+    recommendationDivider: {
+        height: 1,
+        backgroundColor: '#E9E5EF',
+        marginVertical: 10,
+    },
+    certificationRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 9,
+    },
+    certificationText: {
+        flex: 1,
+    },
+    certificationTitle: {
+        color: '#216E69',
+        fontSize: 10,
+        fontFamily: 'Poppins_600SemiBold',
+    },
+    interpretationBox: {
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        gap: 9,
+        backgroundColor: '#F3F0FF',
+        borderRadius: 12,
+        padding: 12,
+        marginTop: 13,
+    },
+    interpretationContent: {
+        flex: 1,
+    },
+    interpretationTitle: {
+        color: '#51409C',
+        fontSize: 9,
+        fontFamily: 'Poppins_600SemiBold',
+        marginBottom: 4,
+    },
+    interpretationText: {
+        color: '#625C70',
+        fontSize: 8,
+        lineHeight: 14,
+        fontFamily: 'Poppins_400Regular',
+    },
+    methodNote: {
+        color: '#898692',
+        fontSize: 8,
+        lineHeight: 14,
+        fontFamily: 'Poppins_400Regular',
+        marginTop: 11,
+    },
+    resetButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 7,
+        alignSelf: 'flex-start',
+        marginTop: 15,
+    },
+    resetText: {
+        color: '#6952D8',
+        fontSize: 10,
+        fontFamily: 'Poppins_600SemiBold',
+    },
+    newCareerButton: {
+        borderWidth: 1,
+        borderColor: '#6952D8',
+        borderRadius: 12,
+        minHeight: 43,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginTop: 14,
+    },
+    newCareerButtonText: {
+        color: '#6952D8',
+        fontSize: 10,
+        fontFamily: 'Poppins_600SemiBold',
+    },
+    footer: {
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        gap: 7,
+        marginTop: 8,
+    },
+    footerText: {
+        color: '#C1C2CE',
+        fontSize: 8,
+        fontFamily: 'Poppins_400Regular',
+    },
+    unavailableContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        padding: 28,
+    },
+    title: {
+        color: '#FFFFFF',
+        fontSize: 23,
+        fontFamily: 'Poppins_600SemiBold',
+        marginTop: 15,
+    },
+    subtitle: {
+        color: '#C1C2CE',
+        fontSize: 11,
+        fontFamily: 'Poppins_400Regular',
+        textAlign: 'center',
+        lineHeight: 19,
+        marginTop: 9,
+        marginBottom: 20,
+    },
+    backButton: {
+        backgroundColor: '#6952D8',
+        borderRadius: 12,
+        paddingVertical: 12,
+        paddingHorizontal: 25,
+    },
+    modalOverlay: {
+        flex: 1,
+        backgroundColor: 'rgba(0,0,0,0.48)',
+        justifyContent: 'flex-end',
+    },
+    modalContainer: {
+        height: '75%',
+        backgroundColor: '#FFFFFF',
+        borderTopLeftRadius: 23,
+        borderTopRightRadius: 23,
+        padding: 19,
+    },
+    modalHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: 15,
+    },
+    modalTitle: {
+        color: '#292637',
+        fontSize: 15,
+        fontFamily: 'Poppins_600SemiBold',
+    },
+    searchContainer: {
+        minHeight: 45,
+        borderRadius: 12,
+        backgroundColor: '#F7F5FB',
+        borderWidth: 1,
+        borderColor: '#E3E0E9',
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: 12,
+        marginBottom: 12,
+        gap: 9,
+    },
+    searchInput: {
+        flex: 1,
+        color: '#302D3D',
+        fontSize: 11,
+        fontFamily: 'Poppins_400Regular',
+    },
+    optionItem: {
+        minHeight: 48,
+        borderBottomWidth: 1,
+        borderBottomColor: '#F0EDF4',
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingHorizontal: 5,
+    },
+    optionText: {
+        color: '#302D3D',
+        fontSize: 10,
+        fontFamily: 'Poppins_500Medium',
+        flex: 1,
+        marginRight: 8,
+    },
+    emptyText: {
+        color: '#898692',
+        textAlign: 'center',
+        fontSize: 10,
+        fontFamily: 'Poppins_400Regular',
+        padding: 25,
+    },
+});
+

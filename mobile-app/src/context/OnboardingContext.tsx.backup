@@ -1,0 +1,256 @@
+import React, {
+    createContext,
+    useCallback,
+    useContext,
+    useMemo,
+    useState,
+} from 'react';
+
+export type JourneyType =
+    | 'after-cbc'
+    | 'after-kcse'
+    | 'university'
+    | 'graduate';
+
+export type GenderType =
+    | 'male'
+    | 'female'
+    | 'other'
+    | 'prefer-not-to-say'
+    | '';
+
+export type QualificationType =
+    | 'kcse'
+    | 'certificate'
+    | 'diploma'
+    | 'degree'
+    | 'retake-artisan'
+    | '';
+
+export type PersonalityAnswers = Record<string, string[]>;
+
+export interface AcademicData {
+    kcseGrade?: string;
+    interestArea?: string;
+    math?: string;
+    english?: string;
+    science?: string;
+    communication?: string;
+    leadership?: string;
+    problemSolving?: string;
+    currentCourse?: string;
+    completedCourse?: string;
+    yearOfStudy?: string;
+    degreeClassification?: string;
+    qualification?: QualificationType;
+    subjects?: Record<string, string>;
+    grades?: Record<string, string>;
+    cluster?: string;
+    interests?: string[];
+    skills?: string[];
+    [key: string]: unknown;
+}
+
+interface OnboardingContextType {
+    name: string;
+    age: string;
+    gender: GenderType;
+    setName: (value: string) => void;
+    setAge: (value: string) => void;
+    setGender: (value: GenderType) => void;
+
+    journey: JourneyType | null;
+    setJourney: (value: JourneyType) => void;
+
+    qualification: QualificationType;
+    course: string;
+    yearOfStudy: string;
+    kcseGrade: string;
+    academic: AcademicData;
+
+    setQualification: (value: QualificationType) => void;
+    setCourse: (value: string) => void;
+    setYearOfStudy: (value: string) => void;
+    setKcseGrade: (value: string) => void;
+    setAcademic: React.Dispatch<React.SetStateAction<AcademicData>>;
+
+    personality: string[];
+    personalityAnswers: PersonalityAnswers;
+    personalityDescription: string;
+    hobbies: string;
+
+    setPersonality: (value: string[]) => void;
+    setPersonalityAnswers: (value: PersonalityAnswers) => void;
+    setPersonalityDescription: (value: string) => void;
+    setHobbies: (value: string) => void;
+
+    resetOnboarding: () => void;
+}
+
+const OnboardingContext = createContext<
+    OnboardingContextType | undefined
+>(undefined);
+
+export function OnboardingProvider({
+    children,
+}: {
+    children: React.ReactNode;
+}) {
+    const [name, setName] = useState('');
+    const [age, setAge] = useState('');
+    const [gender, setGender] = useState<GenderType>('');
+    const [journey, setJourney] = useState<JourneyType | null>(null);
+
+    const [qualification, setQualificationState] =
+        useState<QualificationType>('');
+
+    const [course, setCourseState] = useState('');
+    const [yearOfStudy, setYearOfStudyState] = useState('');
+    const [kcseGrade, setKcseGradeState] = useState('');
+
+    const [academic, setAcademic] = useState<AcademicData>({});
+
+    const setQualification = useCallback(
+        (value: QualificationType) => {
+            setQualificationState(value);
+
+            setAcademic((previous) => ({
+                ...previous,
+                qualification: value,
+            }));
+        },
+        [],
+    );
+
+    const setCourse = useCallback((value: string) => {
+        setCourseState(value);
+
+        setAcademic((previous) => ({
+            ...previous,
+            currentCourse: value,
+            completedCourse: value,
+        }));
+    }, []);
+
+    const setYearOfStudy = useCallback((value: string) => {
+        setYearOfStudyState(value);
+
+        setAcademic((previous) => ({
+            ...previous,
+            yearOfStudy: value,
+        }));
+    }, []);
+
+    const setKcseGrade = useCallback((value: string) => {
+        setKcseGradeState(value);
+
+        setAcademic((previous) => ({
+            ...previous,
+            kcseGrade: value,
+        }));
+    }, []);
+
+    const [personality, setPersonality] = useState<string[]>([]);
+
+    const [personalityAnswers, setPersonalityAnswers] =
+        useState<PersonalityAnswers>({});
+
+    const [personalityDescription, setPersonalityDescription] =
+        useState('');
+
+    const [hobbies, setHobbies] = useState('');
+
+    const resetOnboarding = useCallback(() => {
+        setName('');
+        setAge('');
+        setGender('');
+        setJourney(null);
+
+        setQualificationState('');
+        setCourseState('');
+        setYearOfStudyState('');
+        setKcseGradeState('');
+        setAcademic({});
+
+        setPersonality([]);
+        setPersonalityAnswers({});
+        setPersonalityDescription('');
+        setHobbies('');
+    }, []);
+
+    const value = useMemo<OnboardingContextType>(
+        () => ({
+            name,
+            age,
+            gender,
+            setName,
+            setAge,
+            setGender,
+
+            journey,
+            setJourney,
+
+            qualification,
+            course,
+            yearOfStudy,
+            kcseGrade,
+            academic,
+
+            setQualification,
+            setCourse,
+            setYearOfStudy,
+            setKcseGrade,
+            setAcademic,
+
+            personality,
+            personalityAnswers,
+            personalityDescription,
+            hobbies,
+
+            setPersonality,
+            setPersonalityAnswers,
+            setPersonalityDescription,
+            setHobbies,
+
+            resetOnboarding,
+        }),
+        [
+            name,
+            age,
+            gender,
+            journey,
+            qualification,
+            course,
+            yearOfStudy,
+            kcseGrade,
+            academic,
+            setQualification,
+            setCourse,
+            setYearOfStudy,
+            setKcseGrade,
+            personality,
+            personalityAnswers,
+            personalityDescription,
+            hobbies,
+            resetOnboarding,
+        ],
+    );
+
+    return (
+        <OnboardingContext.Provider value={value}>
+            {children}
+        </OnboardingContext.Provider>
+    );
+}
+
+export function useOnboarding(): OnboardingContextType {
+    const context = useContext(OnboardingContext);
+
+    if (!context) {
+        throw new Error(
+            'useOnboarding must be used inside an OnboardingProvider',
+        );
+    }
+
+    return context;
+}

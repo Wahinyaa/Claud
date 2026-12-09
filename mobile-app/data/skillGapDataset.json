@@ -1,0 +1,1988 @@
+[
+  {
+    "Desired_Career": "Accountant",
+    "Current_Skill": "Bookkeeping",
+    "Missing_Skill": "Financial Modelling",
+    "Recommended_Certification": "ACCA",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Accountant",
+    "Current_Skill": "Bookkeeping",
+    "Missing_Skill": "Financial Modelling",
+    "Recommended_Certification": "CPA",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Accountant",
+    "Current_Skill": "Bookkeeping",
+    "Missing_Skill": "Taxation",
+    "Recommended_Certification": "ACCA",
+    "observed_skill_gap_levels": [
+      "Low"
+    ]
+  },
+  {
+    "Desired_Career": "Accountant",
+    "Current_Skill": "Bookkeeping",
+    "Missing_Skill": "Taxation",
+    "Recommended_Certification": "CPA",
+    "observed_skill_gap_levels": [
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Accountant",
+    "Current_Skill": "Financial Reporting",
+    "Missing_Skill": "Financial Modelling",
+    "Recommended_Certification": "ACCA",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Accountant",
+    "Current_Skill": "Financial Reporting",
+    "Missing_Skill": "Financial Modelling",
+    "Recommended_Certification": "CPA",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low"
+    ]
+  },
+  {
+    "Desired_Career": "Accountant",
+    "Current_Skill": "Financial Reporting",
+    "Missing_Skill": "Taxation",
+    "Recommended_Certification": "ACCA",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Accountant",
+    "Current_Skill": "Financial Reporting",
+    "Missing_Skill": "Taxation",
+    "Recommended_Certification": "CPA",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Actuarial Analyst",
+    "Current_Skill": "Risk Analysis",
+    "Missing_Skill": "Actuarial Modelling",
+    "Recommended_Certification": "Institute and Faculty of Actuaries (IFoA) Exams",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Actuarial Analyst",
+    "Current_Skill": "Statistics",
+    "Missing_Skill": "Actuarial Modelling",
+    "Recommended_Certification": "Institute and Faculty of Actuaries (IFoA) Exams",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Agribusiness Manager",
+    "Current_Skill": "Farm Management",
+    "Missing_Skill": "Financial Planning",
+    "Recommended_Certification": "Agribusiness Management Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Agribusiness Manager",
+    "Current_Skill": "Marketing",
+    "Missing_Skill": "Financial Planning",
+    "Recommended_Certification": "Agribusiness Management Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Agricultural Officer",
+    "Current_Skill": "Crop Management",
+    "Missing_Skill": "GIS",
+    "Recommended_Certification": "GIS Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Agricultural Officer",
+    "Current_Skill": "Crop Management",
+    "Missing_Skill": "Precision Farming",
+    "Recommended_Certification": "GIS Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Agricultural Officer",
+    "Current_Skill": "Extension Services",
+    "Missing_Skill": "GIS",
+    "Recommended_Certification": "GIS Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Agricultural Officer",
+    "Current_Skill": "Extension Services",
+    "Missing_Skill": "Precision Farming",
+    "Recommended_Certification": "GIS Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Airline Operations Officer",
+    "Current_Skill": "Customer Service",
+    "Missing_Skill": "Aviation Safety Management",
+    "Recommended_Certification": "IATA Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Airline Operations Officer",
+    "Current_Skill": "Flight Scheduling",
+    "Missing_Skill": "Aviation Safety Management",
+    "Recommended_Certification": "IATA Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Airport Operations Officer",
+    "Current_Skill": "Ground Handling",
+    "Missing_Skill": "Airport Security Management",
+    "Recommended_Certification": "ICAO Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Airport Operations Officer",
+    "Current_Skill": "Safety Compliance",
+    "Missing_Skill": "Airport Security Management",
+    "Recommended_Certification": "ICAO Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Architect",
+    "Current_Skill": "AutoCAD",
+    "Missing_Skill": "3D Modelling (Revit)",
+    "Recommended_Certification": "Board of Registration of Architects and Quantity Surveyors (BORAQS) Licensing",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Architect",
+    "Current_Skill": "Design Drafting",
+    "Missing_Skill": "3D Modelling (Revit)",
+    "Recommended_Certification": "Board of Registration of Architects and Quantity Surveyors (BORAQS) Licensing",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Bank Officer",
+    "Current_Skill": "Credit Analysis",
+    "Missing_Skill": "Risk Management",
+    "Recommended_Certification": "CPA",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Bank Officer",
+    "Current_Skill": "Credit Analysis",
+    "Missing_Skill": "Risk Management",
+    "Recommended_Certification": "Certified Credit Professional",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Bank Officer",
+    "Current_Skill": "Customer Service",
+    "Missing_Skill": "Risk Management",
+    "Recommended_Certification": "CPA",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low"
+    ]
+  },
+  {
+    "Desired_Career": "Bank Officer",
+    "Current_Skill": "Customer Service",
+    "Missing_Skill": "Risk Management",
+    "Recommended_Certification": "Certified Credit Professional",
+    "observed_skill_gap_levels": [
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Business Administrator",
+    "Current_Skill": "Communication",
+    "Missing_Skill": "Project Management",
+    "Recommended_Certification": "CPA",
+    "observed_skill_gap_levels": [
+      "Low"
+    ]
+  },
+  {
+    "Desired_Career": "Business Administrator",
+    "Current_Skill": "Communication",
+    "Missing_Skill": "Project Management",
+    "Recommended_Certification": "PMP",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Business Administrator",
+    "Current_Skill": "Office Management",
+    "Missing_Skill": "Project Management",
+    "Recommended_Certification": "CPA",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Business Administrator",
+    "Current_Skill": "Office Management",
+    "Missing_Skill": "Project Management",
+    "Recommended_Certification": "PMP",
+    "observed_skill_gap_levels": [
+      "High",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Business Analyst",
+    "Current_Skill": "Excel",
+    "Missing_Skill": "Data Analytics",
+    "Recommended_Certification": "CBAP",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low"
+    ]
+  },
+  {
+    "Desired_Career": "Business Analyst",
+    "Current_Skill": "Excel",
+    "Missing_Skill": "Data Analytics",
+    "Recommended_Certification": "Power BI Certification",
+    "observed_skill_gap_levels": [
+      "High"
+    ]
+  },
+  {
+    "Desired_Career": "Business Analyst",
+    "Current_Skill": "Excel",
+    "Missing_Skill": "Power BI",
+    "Recommended_Certification": "CBAP",
+    "observed_skill_gap_levels": [
+      "High",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Business Analyst",
+    "Current_Skill": "Excel",
+    "Missing_Skill": "Power BI",
+    "Recommended_Certification": "Power BI Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low"
+    ]
+  },
+  {
+    "Desired_Career": "Business Analyst",
+    "Current_Skill": "Requirements Gathering",
+    "Missing_Skill": "Data Analytics",
+    "Recommended_Certification": "CBAP",
+    "observed_skill_gap_levels": [
+      "Low"
+    ]
+  },
+  {
+    "Desired_Career": "Business Analyst",
+    "Current_Skill": "Requirements Gathering",
+    "Missing_Skill": "Data Analytics",
+    "Recommended_Certification": "Power BI Certification",
+    "observed_skill_gap_levels": [
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Business Analyst",
+    "Current_Skill": "Requirements Gathering",
+    "Missing_Skill": "Power BI",
+    "Recommended_Certification": "CBAP",
+    "observed_skill_gap_levels": [
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Business Analyst",
+    "Current_Skill": "Requirements Gathering",
+    "Missing_Skill": "Power BI",
+    "Recommended_Certification": "Power BI Certification",
+    "observed_skill_gap_levels": [
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Civil Engineer",
+    "Current_Skill": "AutoCAD",
+    "Missing_Skill": "BIM",
+    "Recommended_Certification": "Engineers Board of Kenya (EBK) Licensing",
+    "observed_skill_gap_levels": [
+      "Low"
+    ]
+  },
+  {
+    "Desired_Career": "Civil Engineer",
+    "Current_Skill": "AutoCAD",
+    "Missing_Skill": "BIM",
+    "Recommended_Certification": "PMP",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low"
+    ]
+  },
+  {
+    "Desired_Career": "Civil Engineer",
+    "Current_Skill": "AutoCAD",
+    "Missing_Skill": "Project Management",
+    "Recommended_Certification": "Engineers Board of Kenya (EBK) Licensing",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Civil Engineer",
+    "Current_Skill": "AutoCAD",
+    "Missing_Skill": "Project Management",
+    "Recommended_Certification": "PMP",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Civil Engineer",
+    "Current_Skill": "Structural Design",
+    "Missing_Skill": "BIM",
+    "Recommended_Certification": "Engineers Board of Kenya (EBK) Licensing",
+    "observed_skill_gap_levels": [
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Civil Engineer",
+    "Current_Skill": "Structural Design",
+    "Missing_Skill": "BIM",
+    "Recommended_Certification": "PMP",
+    "observed_skill_gap_levels": [
+      "High"
+    ]
+  },
+  {
+    "Desired_Career": "Civil Engineer",
+    "Current_Skill": "Structural Design",
+    "Missing_Skill": "Project Management",
+    "Recommended_Certification": "Engineers Board of Kenya (EBK) Licensing",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Civil Engineer",
+    "Current_Skill": "Structural Design",
+    "Missing_Skill": "Project Management",
+    "Recommended_Certification": "PMP",
+    "observed_skill_gap_levels": [
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Clinical Officer",
+    "Current_Skill": "Clinical Assessment",
+    "Missing_Skill": "Specialized Diagnostics",
+    "Recommended_Certification": "Clinical Officers Council Licensing",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Community Development Officer",
+    "Current_Skill": "Community Engagement",
+    "Missing_Skill": "Monitoring and Evaluation",
+    "Recommended_Certification": "M&E Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Community Development Officer",
+    "Current_Skill": "Project Coordination",
+    "Missing_Skill": "Monitoring and Evaluation",
+    "Recommended_Certification": "M&E Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Conservation Officer",
+    "Current_Skill": "Fieldwork",
+    "Missing_Skill": "GIS Mapping",
+    "Recommended_Certification": "KWS Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Conservation Officer",
+    "Current_Skill": "Wildlife Management",
+    "Missing_Skill": "GIS Mapping",
+    "Recommended_Certification": "KWS Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Data Analyst",
+    "Current_Skill": "Excel",
+    "Missing_Skill": "Machine Learning",
+    "Recommended_Certification": "Google Data Analytics",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Data Analyst",
+    "Current_Skill": "Excel",
+    "Missing_Skill": "Machine Learning",
+    "Recommended_Certification": "Power BI Certification",
+    "observed_skill_gap_levels": [
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Data Analyst",
+    "Current_Skill": "Excel",
+    "Missing_Skill": "Power BI",
+    "Recommended_Certification": "Google Data Analytics",
+    "observed_skill_gap_levels": [
+      "High"
+    ]
+  },
+  {
+    "Desired_Career": "Data Analyst",
+    "Current_Skill": "Excel",
+    "Missing_Skill": "Power BI",
+    "Recommended_Certification": "Power BI Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low"
+    ]
+  },
+  {
+    "Desired_Career": "Data Analyst",
+    "Current_Skill": "SQL",
+    "Missing_Skill": "Machine Learning",
+    "Recommended_Certification": "Google Data Analytics",
+    "observed_skill_gap_levels": [
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Data Analyst",
+    "Current_Skill": "SQL",
+    "Missing_Skill": "Machine Learning",
+    "Recommended_Certification": "Power BI Certification",
+    "observed_skill_gap_levels": [
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Data Analyst",
+    "Current_Skill": "SQL",
+    "Missing_Skill": "Power BI",
+    "Recommended_Certification": "Google Data Analytics",
+    "observed_skill_gap_levels": [
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Data Analyst",
+    "Current_Skill": "SQL",
+    "Missing_Skill": "Power BI",
+    "Recommended_Certification": "Power BI Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Data Scientist",
+    "Current_Skill": "Python",
+    "Missing_Skill": "Deep Learning",
+    "Recommended_Certification": "TensorFlow Developer Certificate",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Data Scientist",
+    "Current_Skill": "Python",
+    "Missing_Skill": "MLOps",
+    "Recommended_Certification": "TensorFlow Developer Certificate",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low"
+    ]
+  },
+  {
+    "Desired_Career": "Data Scientist",
+    "Current_Skill": "Statistics",
+    "Missing_Skill": "Deep Learning",
+    "Recommended_Certification": "TensorFlow Developer Certificate",
+    "observed_skill_gap_levels": [
+      "High",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Data Scientist",
+    "Current_Skill": "Statistics",
+    "Missing_Skill": "MLOps",
+    "Recommended_Certification": "TensorFlow Developer Certificate",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Electrical Engineer",
+    "Current_Skill": "AutoCAD",
+    "Missing_Skill": "Renewable Energy Systems",
+    "Recommended_Certification": "Engineers Board of Kenya (EBK) Licensing",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Electrical Engineer",
+    "Current_Skill": "Circuit Design",
+    "Missing_Skill": "Renewable Energy Systems",
+    "Recommended_Certification": "Engineers Board of Kenya (EBK) Licensing",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Environmental Officer",
+    "Current_Skill": "Environmental Monitoring",
+    "Missing_Skill": "Climate Policy",
+    "Recommended_Certification": "GIS Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Environmental Officer",
+    "Current_Skill": "Environmental Monitoring",
+    "Missing_Skill": "Climate Policy",
+    "Recommended_Certification": "NEMA Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Environmental Officer",
+    "Current_Skill": "Environmental Monitoring",
+    "Missing_Skill": "GIS",
+    "Recommended_Certification": "GIS Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Environmental Officer",
+    "Current_Skill": "Environmental Monitoring",
+    "Missing_Skill": "GIS",
+    "Recommended_Certification": "NEMA Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Environmental Officer",
+    "Current_Skill": "Impact Assessment",
+    "Missing_Skill": "Climate Policy",
+    "Recommended_Certification": "GIS Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Environmental Officer",
+    "Current_Skill": "Impact Assessment",
+    "Missing_Skill": "Climate Policy",
+    "Recommended_Certification": "NEMA Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Environmental Officer",
+    "Current_Skill": "Impact Assessment",
+    "Missing_Skill": "GIS",
+    "Recommended_Certification": "GIS Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Environmental Officer",
+    "Current_Skill": "Impact Assessment",
+    "Missing_Skill": "GIS",
+    "Recommended_Certification": "NEMA Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Film Producer",
+    "Current_Skill": "Project Coordination",
+    "Missing_Skill": "Budgeting for Film",
+    "Recommended_Certification": "Film Production Certificate",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Film Producer",
+    "Current_Skill": "Scriptwriting",
+    "Missing_Skill": "Budgeting for Film",
+    "Recommended_Certification": "Film Production Certificate",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Financial Analyst",
+    "Current_Skill": "Excel",
+    "Missing_Skill": "Investment Analysis",
+    "Recommended_Certification": "CFA Level 1",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Financial Analyst",
+    "Current_Skill": "Excel",
+    "Missing_Skill": "Investment Analysis",
+    "Recommended_Certification": "CPA",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Financial Analyst",
+    "Current_Skill": "Financial Modelling",
+    "Missing_Skill": "Investment Analysis",
+    "Recommended_Certification": "CFA Level 1",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Financial Analyst",
+    "Current_Skill": "Financial Modelling",
+    "Missing_Skill": "Investment Analysis",
+    "Recommended_Certification": "CPA",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Graphic Designer",
+    "Current_Skill": "Adobe Photoshop",
+    "Missing_Skill": "Motion Graphics",
+    "Recommended_Certification": "Adobe Certified Professional",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Graphic Designer",
+    "Current_Skill": "Adobe Photoshop",
+    "Missing_Skill": "UI/UX Design",
+    "Recommended_Certification": "Adobe Certified Professional",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Graphic Designer",
+    "Current_Skill": "Illustration",
+    "Missing_Skill": "Motion Graphics",
+    "Recommended_Certification": "Adobe Certified Professional",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Graphic Designer",
+    "Current_Skill": "Illustration",
+    "Missing_Skill": "UI/UX Design",
+    "Recommended_Certification": "Adobe Certified Professional",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Horticulturist",
+    "Current_Skill": "Crop Care",
+    "Missing_Skill": "Greenhouse Management",
+    "Recommended_Certification": "Horticultural Crops Directorate Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Horticulturist",
+    "Current_Skill": "Plant Propagation",
+    "Missing_Skill": "Greenhouse Management",
+    "Recommended_Certification": "Horticultural Crops Directorate Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Hotel Manager",
+    "Current_Skill": "Customer Service",
+    "Missing_Skill": "Revenue Management",
+    "Recommended_Certification": "AHLEI Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Hotel Manager",
+    "Current_Skill": "Front Office Operations",
+    "Missing_Skill": "Revenue Management",
+    "Recommended_Certification": "AHLEI Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "IT Support Specialist",
+    "Current_Skill": "Networking Basics",
+    "Missing_Skill": "Cloud Support",
+    "Recommended_Certification": "CompTIA Network+",
+    "observed_skill_gap_levels": [
+      "High"
+    ]
+  },
+  {
+    "Desired_Career": "IT Support Specialist",
+    "Current_Skill": "Networking Basics",
+    "Missing_Skill": "Cybersecurity",
+    "Recommended_Certification": "CompTIA Network+",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "IT Support Specialist",
+    "Current_Skill": "Troubleshooting",
+    "Missing_Skill": "Cloud Support",
+    "Recommended_Certification": "CompTIA A+",
+    "observed_skill_gap_levels": [
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "IT Support Specialist",
+    "Current_Skill": "Troubleshooting",
+    "Missing_Skill": "Cloud Support",
+    "Recommended_Certification": "CompTIA Network+",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low"
+    ]
+  },
+  {
+    "Desired_Career": "IT Support Specialist",
+    "Current_Skill": "Troubleshooting",
+    "Missing_Skill": "Cybersecurity",
+    "Recommended_Certification": "CompTIA A+",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Illustrator",
+    "Current_Skill": "Digital Art",
+    "Missing_Skill": "Character Design",
+    "Recommended_Certification": "Adobe Certified Professional",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Illustrator",
+    "Current_Skill": "Drawing",
+    "Missing_Skill": "Character Design",
+    "Recommended_Certification": "Adobe Certified Professional",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Journalist",
+    "Current_Skill": "Research",
+    "Missing_Skill": "Digital Journalism",
+    "Recommended_Certification": "Adobe Certified Professional",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Journalist",
+    "Current_Skill": "Research",
+    "Missing_Skill": "Video Editing",
+    "Recommended_Certification": "Adobe Certified Professional",
+    "observed_skill_gap_levels": [
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Journalist",
+    "Current_Skill": "Writing",
+    "Missing_Skill": "Digital Journalism",
+    "Recommended_Certification": "Adobe Certified Professional",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Journalist",
+    "Current_Skill": "Writing",
+    "Missing_Skill": "Video Editing",
+    "Recommended_Certification": "Adobe Certified Professional",
+    "observed_skill_gap_levels": [
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Lawyer / Advocate",
+    "Current_Skill": "Drafting",
+    "Missing_Skill": "Case Management",
+    "Recommended_Certification": "Kenya School of Law (KSL) Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Lawyer / Advocate",
+    "Current_Skill": "Drafting",
+    "Missing_Skill": "Litigation Skills",
+    "Recommended_Certification": "Kenya School of Law (KSL) Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Lawyer / Advocate",
+    "Current_Skill": "Legal Research",
+    "Missing_Skill": "Case Management",
+    "Recommended_Certification": "Kenya School of Law (KSL) Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Lawyer / Advocate",
+    "Current_Skill": "Legal Research",
+    "Missing_Skill": "Litigation Skills",
+    "Recommended_Certification": "Kenya School of Law (KSL) Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Marketing Executive",
+    "Current_Skill": "Content Creation",
+    "Missing_Skill": "Data-Driven Marketing",
+    "Recommended_Certification": "HubSpot Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Marketing Executive",
+    "Current_Skill": "Content Creation",
+    "Missing_Skill": "SEO",
+    "Recommended_Certification": "Google Digital Marketing Certificate",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low"
+    ]
+  },
+  {
+    "Desired_Career": "Marketing Executive",
+    "Current_Skill": "Content Creation",
+    "Missing_Skill": "SEO",
+    "Recommended_Certification": "HubSpot Certification",
+    "observed_skill_gap_levels": [
+      "High"
+    ]
+  },
+  {
+    "Desired_Career": "Marketing Executive",
+    "Current_Skill": "Digital Marketing",
+    "Missing_Skill": "Data-Driven Marketing",
+    "Recommended_Certification": "Google Digital Marketing Certificate",
+    "observed_skill_gap_levels": [
+      "High"
+    ]
+  },
+  {
+    "Desired_Career": "Marketing Executive",
+    "Current_Skill": "Digital Marketing",
+    "Missing_Skill": "Data-Driven Marketing",
+    "Recommended_Certification": "HubSpot Certification",
+    "observed_skill_gap_levels": [
+      "Low"
+    ]
+  },
+  {
+    "Desired_Career": "Marketing Executive",
+    "Current_Skill": "Digital Marketing",
+    "Missing_Skill": "SEO",
+    "Recommended_Certification": "Google Digital Marketing Certificate",
+    "observed_skill_gap_levels": [
+      "Low"
+    ]
+  },
+  {
+    "Desired_Career": "Mechanical Engineer",
+    "Current_Skill": "AutoCAD",
+    "Missing_Skill": "CAD/CAM",
+    "Recommended_Certification": "EBK Licensing",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Mechanical Engineer",
+    "Current_Skill": "AutoCAD",
+    "Missing_Skill": "CAD/CAM",
+    "Recommended_Certification": "Siemens PLC Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Mechanical Engineer",
+    "Current_Skill": "AutoCAD",
+    "Missing_Skill": "PLC Programming",
+    "Recommended_Certification": "EBK Licensing",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Mechanical Engineer",
+    "Current_Skill": "AutoCAD",
+    "Missing_Skill": "PLC Programming",
+    "Recommended_Certification": "Siemens PLC Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Mechanical Engineer",
+    "Current_Skill": "Machine Design",
+    "Missing_Skill": "CAD/CAM",
+    "Recommended_Certification": "EBK Licensing",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Mechanical Engineer",
+    "Current_Skill": "Machine Design",
+    "Missing_Skill": "CAD/CAM",
+    "Recommended_Certification": "Siemens PLC Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Mechanical Engineer",
+    "Current_Skill": "Machine Design",
+    "Missing_Skill": "PLC Programming",
+    "Recommended_Certification": "EBK Licensing",
+    "observed_skill_gap_levels": [
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Mechanical Engineer",
+    "Current_Skill": "Machine Design",
+    "Missing_Skill": "PLC Programming",
+    "Recommended_Certification": "Siemens PLC Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Medical Doctor",
+    "Current_Skill": "Clinical Diagnosis",
+    "Missing_Skill": "Specialization",
+    "Recommended_Certification": "ACLS",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Medical Doctor",
+    "Current_Skill": "Clinical Diagnosis",
+    "Missing_Skill": "Specialization",
+    "Recommended_Certification": "KMPDC Licensing",
+    "observed_skill_gap_levels": [
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Medical Doctor",
+    "Current_Skill": "Clinical Diagnosis",
+    "Missing_Skill": "Surgery Skills",
+    "Recommended_Certification": "ACLS",
+    "observed_skill_gap_levels": [
+      "Low"
+    ]
+  },
+  {
+    "Desired_Career": "Medical Doctor",
+    "Current_Skill": "Clinical Diagnosis",
+    "Missing_Skill": "Surgery Skills",
+    "Recommended_Certification": "KMPDC Licensing",
+    "observed_skill_gap_levels": [
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Medical Doctor",
+    "Current_Skill": "Patient Management",
+    "Missing_Skill": "Specialization",
+    "Recommended_Certification": "ACLS",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Medical Doctor",
+    "Current_Skill": "Patient Management",
+    "Missing_Skill": "Specialization",
+    "Recommended_Certification": "KMPDC Licensing",
+    "observed_skill_gap_levels": [
+      "High"
+    ]
+  },
+  {
+    "Desired_Career": "Medical Doctor",
+    "Current_Skill": "Patient Management",
+    "Missing_Skill": "Surgery Skills",
+    "Recommended_Certification": "ACLS",
+    "observed_skill_gap_levels": [
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Medical Doctor",
+    "Current_Skill": "Patient Management",
+    "Missing_Skill": "Surgery Skills",
+    "Recommended_Certification": "KMPDC Licensing",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Mobile App Developer",
+    "Current_Skill": "Java",
+    "Missing_Skill": "Flutter",
+    "Recommended_Certification": "Google Associate Android Developer",
+    "observed_skill_gap_levels": [
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Mobile App Developer",
+    "Current_Skill": "Java",
+    "Missing_Skill": "UI/UX Design",
+    "Recommended_Certification": "Google Associate Android Developer",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Mobile App Developer",
+    "Current_Skill": "Kotlin",
+    "Missing_Skill": "Flutter",
+    "Recommended_Certification": "Google Associate Android Developer",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Mobile App Developer",
+    "Current_Skill": "Kotlin",
+    "Missing_Skill": "UI/UX Design",
+    "Recommended_Certification": "Google Associate Android Developer",
+    "observed_skill_gap_levels": [
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Network Administrator",
+    "Current_Skill": "Server Management",
+    "Missing_Skill": "Cloud Networking",
+    "Recommended_Certification": "CCNA",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low"
+    ]
+  },
+  {
+    "Desired_Career": "Network Administrator",
+    "Current_Skill": "Server Management",
+    "Missing_Skill": "Cloud Networking",
+    "Recommended_Certification": "CompTIA Security+",
+    "observed_skill_gap_levels": [
+      "High"
+    ]
+  },
+  {
+    "Desired_Career": "Network Administrator",
+    "Current_Skill": "Server Management",
+    "Missing_Skill": "Security",
+    "Recommended_Certification": "CompTIA Security+",
+    "observed_skill_gap_levels": [
+      "Low"
+    ]
+  },
+  {
+    "Desired_Career": "News Anchor",
+    "Current_Skill": "Public Speaking",
+    "Missing_Skill": "Broadcast Presentation",
+    "Recommended_Certification": "Broadcast Journalism Certificate",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "News Anchor",
+    "Current_Skill": "Writing",
+    "Missing_Skill": "Broadcast Presentation",
+    "Recommended_Certification": "Broadcast Journalism Certificate",
+    "observed_skill_gap_levels": [
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Operations Manager",
+    "Current_Skill": "Process Management",
+    "Missing_Skill": "Supply Chain Optimization",
+    "Recommended_Certification": "Six Sigma Green Belt",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Operations Manager",
+    "Current_Skill": "Team Leadership",
+    "Missing_Skill": "Supply Chain Optimization",
+    "Recommended_Certification": "Six Sigma Green Belt",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Pharmacist",
+    "Current_Skill": "Dispensing",
+    "Missing_Skill": "Clinical Pharmacy",
+    "Recommended_Certification": "Pharmacy and Poisons Board Licensing",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Pharmacist",
+    "Current_Skill": "Pharmacology",
+    "Missing_Skill": "Clinical Pharmacy",
+    "Recommended_Certification": "Pharmacy and Poisons Board Licensing",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Physical Education Teacher",
+    "Current_Skill": "Coaching",
+    "Missing_Skill": "Sports Psychology",
+    "Recommended_Certification": "TSC Registration",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Physical Education Teacher",
+    "Current_Skill": "Fitness Training",
+    "Missing_Skill": "Sports Psychology",
+    "Recommended_Certification": "TSC Registration",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Procurement Officer",
+    "Current_Skill": "Negotiation",
+    "Missing_Skill": "Contract Management",
+    "Recommended_Certification": "CIPS Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Procurement Officer",
+    "Current_Skill": "Sourcing",
+    "Missing_Skill": "Contract Management",
+    "Recommended_Certification": "CIPS Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Public Relations Officer",
+    "Current_Skill": "Communication",
+    "Missing_Skill": "Crisis Management",
+    "Recommended_Certification": "PRSK Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Public Relations Officer",
+    "Current_Skill": "Media Relations",
+    "Missing_Skill": "Crisis Management",
+    "Recommended_Certification": "PRSK Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Registered Nurse",
+    "Current_Skill": "Clinical Skills",
+    "Missing_Skill": "Critical Care Nursing",
+    "Recommended_Certification": "Basic Life Support (BLS)",
+    "observed_skill_gap_levels": [
+      "High",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Registered Nurse",
+    "Current_Skill": "Clinical Skills",
+    "Missing_Skill": "Critical Care Nursing",
+    "Recommended_Certification": "KRCHN Licensing",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Registered Nurse",
+    "Current_Skill": "Clinical Skills",
+    "Missing_Skill": "Emergency Care",
+    "Recommended_Certification": "Basic Life Support (BLS)",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low"
+    ]
+  },
+  {
+    "Desired_Career": "Registered Nurse",
+    "Current_Skill": "Clinical Skills",
+    "Missing_Skill": "Emergency Care",
+    "Recommended_Certification": "KRCHN Licensing",
+    "observed_skill_gap_levels": [
+      "High",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Registered Nurse",
+    "Current_Skill": "Patient Care",
+    "Missing_Skill": "Critical Care Nursing",
+    "Recommended_Certification": "Basic Life Support (BLS)",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Registered Nurse",
+    "Current_Skill": "Patient Care",
+    "Missing_Skill": "Critical Care Nursing",
+    "Recommended_Certification": "KRCHN Licensing",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Registered Nurse",
+    "Current_Skill": "Patient Care",
+    "Missing_Skill": "Emergency Care",
+    "Recommended_Certification": "Basic Life Support (BLS)",
+    "observed_skill_gap_levels": [
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Registered Nurse",
+    "Current_Skill": "Patient Care",
+    "Missing_Skill": "Emergency Care",
+    "Recommended_Certification": "KRCHN Licensing",
+    "observed_skill_gap_levels": [
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Social Worker",
+    "Current_Skill": "Case Management",
+    "Missing_Skill": "Community Mobilization",
+    "Recommended_Certification": "Kenya National Association of Social Workers Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Social Worker",
+    "Current_Skill": "Counselling",
+    "Missing_Skill": "Community Mobilization",
+    "Recommended_Certification": "Kenya National Association of Social Workers Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Software Engineer",
+    "Current_Skill": "Java",
+    "Missing_Skill": "Cloud Computing",
+    "Recommended_Certification": "AWS Certified Developer",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low"
+    ]
+  },
+  {
+    "Desired_Career": "Software Engineer",
+    "Current_Skill": "Java",
+    "Missing_Skill": "Cloud Computing",
+    "Recommended_Certification": "Google Cloud Associate",
+    "observed_skill_gap_levels": [
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Software Engineer",
+    "Current_Skill": "Java",
+    "Missing_Skill": "Cloud Computing",
+    "Recommended_Certification": "Microsoft Azure Fundamentals",
+    "observed_skill_gap_levels": [
+      "High"
+    ]
+  },
+  {
+    "Desired_Career": "Software Engineer",
+    "Current_Skill": "Java",
+    "Missing_Skill": "DevOps",
+    "Recommended_Certification": "AWS Certified Developer",
+    "observed_skill_gap_levels": [
+      "High"
+    ]
+  },
+  {
+    "Desired_Career": "Software Engineer",
+    "Current_Skill": "Java",
+    "Missing_Skill": "DevOps",
+    "Recommended_Certification": "Microsoft Azure Fundamentals",
+    "observed_skill_gap_levels": [
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Software Engineer",
+    "Current_Skill": "Java",
+    "Missing_Skill": "System Design",
+    "Recommended_Certification": "AWS Certified Developer",
+    "observed_skill_gap_levels": [
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Software Engineer",
+    "Current_Skill": "Java",
+    "Missing_Skill": "System Design",
+    "Recommended_Certification": "Google Cloud Associate",
+    "observed_skill_gap_levels": [
+      "Low"
+    ]
+  },
+  {
+    "Desired_Career": "Software Engineer",
+    "Current_Skill": "Java",
+    "Missing_Skill": "System Design",
+    "Recommended_Certification": "Microsoft Azure Fundamentals",
+    "observed_skill_gap_levels": [
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Software Engineer",
+    "Current_Skill": "Python",
+    "Missing_Skill": "Cloud Computing",
+    "Recommended_Certification": "AWS Certified Developer",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low"
+    ]
+  },
+  {
+    "Desired_Career": "Software Engineer",
+    "Current_Skill": "Python",
+    "Missing_Skill": "Cloud Computing",
+    "Recommended_Certification": "Google Cloud Associate",
+    "observed_skill_gap_levels": [
+      "High",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Software Engineer",
+    "Current_Skill": "Python",
+    "Missing_Skill": "DevOps",
+    "Recommended_Certification": "Google Cloud Associate",
+    "observed_skill_gap_levels": [
+      "High",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Software Engineer",
+    "Current_Skill": "Python",
+    "Missing_Skill": "System Design",
+    "Recommended_Certification": "AWS Certified Developer",
+    "observed_skill_gap_levels": [
+      "High"
+    ]
+  },
+  {
+    "Desired_Career": "Software Engineer",
+    "Current_Skill": "Python",
+    "Missing_Skill": "System Design",
+    "Recommended_Certification": "Google Cloud Associate",
+    "observed_skill_gap_levels": [
+      "Low"
+    ]
+  },
+  {
+    "Desired_Career": "Software Engineer",
+    "Current_Skill": "Python",
+    "Missing_Skill": "System Design",
+    "Recommended_Certification": "Microsoft Azure Fundamentals",
+    "observed_skill_gap_levels": [
+      "Low"
+    ]
+  },
+  {
+    "Desired_Career": "Software Engineer",
+    "Current_Skill": "Web Development",
+    "Missing_Skill": "DevOps",
+    "Recommended_Certification": "Google Cloud Associate",
+    "observed_skill_gap_levels": [
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Software Engineer",
+    "Current_Skill": "Web Development",
+    "Missing_Skill": "DevOps",
+    "Recommended_Certification": "Microsoft Azure Fundamentals",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low"
+    ]
+  },
+  {
+    "Desired_Career": "Software Engineer",
+    "Current_Skill": "Web Development",
+    "Missing_Skill": "System Design",
+    "Recommended_Certification": "AWS Certified Developer",
+    "observed_skill_gap_levels": [
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Software Engineer",
+    "Current_Skill": "Web Development",
+    "Missing_Skill": "System Design",
+    "Recommended_Certification": "Google Cloud Associate",
+    "observed_skill_gap_levels": [
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Sports Coach",
+    "Current_Skill": "Coaching Techniques",
+    "Missing_Skill": "Sports Science Analytics",
+    "Recommended_Certification": "Kenya National Sports Council Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Sports Coach",
+    "Current_Skill": "Team Management",
+    "Missing_Skill": "Sports Science Analytics",
+    "Recommended_Certification": "Kenya National Sports Council Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Supply Chain Analyst",
+    "Current_Skill": "Excel",
+    "Missing_Skill": "Data Analytics",
+    "Recommended_Certification": "CIPS Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Supply Chain Analyst",
+    "Current_Skill": "Inventory Management",
+    "Missing_Skill": "Data Analytics",
+    "Recommended_Certification": "CIPS Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Systems Analyst",
+    "Current_Skill": "Business Analysis",
+    "Missing_Skill": "Cloud",
+    "Recommended_Certification": "CBAP",
+    "observed_skill_gap_levels": [
+      "High"
+    ]
+  },
+  {
+    "Desired_Career": "Systems Analyst",
+    "Current_Skill": "Business Analysis",
+    "Missing_Skill": "Cloud",
+    "Recommended_Certification": "ITIL Foundation",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low"
+    ]
+  },
+  {
+    "Desired_Career": "Systems Analyst",
+    "Current_Skill": "Business Analysis",
+    "Missing_Skill": "Data Modelling",
+    "Recommended_Certification": "CBAP",
+    "observed_skill_gap_levels": [
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Systems Analyst",
+    "Current_Skill": "SQL",
+    "Missing_Skill": "Cloud",
+    "Recommended_Certification": "CBAP",
+    "observed_skill_gap_levels": [
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Systems Analyst",
+    "Current_Skill": "SQL",
+    "Missing_Skill": "Cloud",
+    "Recommended_Certification": "ITIL Foundation",
+    "observed_skill_gap_levels": [
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Systems Analyst",
+    "Current_Skill": "SQL",
+    "Missing_Skill": "Data Modelling",
+    "Recommended_Certification": "ITIL Foundation",
+    "observed_skill_gap_levels": [
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Teacher",
+    "Current_Skill": "Classroom Management",
+    "Missing_Skill": "ICT Integration",
+    "Recommended_Certification": "Teachers Service Commission (TSC) Registration",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Teacher",
+    "Current_Skill": "Classroom Management",
+    "Missing_Skill": "Public Speaking",
+    "Recommended_Certification": "Teachers Service Commission (TSC) Registration",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Teacher",
+    "Current_Skill": "Lesson Planning",
+    "Missing_Skill": "ICT Integration",
+    "Recommended_Certification": "Teachers Service Commission (TSC) Registration",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Teacher",
+    "Current_Skill": "Lesson Planning",
+    "Missing_Skill": "Public Speaking",
+    "Recommended_Certification": "Teachers Service Commission (TSC) Registration",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Tourism Officer",
+    "Current_Skill": "Customer Relations",
+    "Missing_Skill": "Digital Marketing for Tourism",
+    "Recommended_Certification": "Tourism Regulatory Authority Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Tourism Officer",
+    "Current_Skill": "Tour Planning",
+    "Missing_Skill": "Digital Marketing for Tourism",
+    "Recommended_Certification": "Tourism Regulatory Authority Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Travel Consultant",
+    "Current_Skill": "Itinerary Planning",
+    "Missing_Skill": "Amadeus / GDS Systems",
+    "Recommended_Certification": "IATA Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Travel Consultant",
+    "Current_Skill": "Ticketing",
+    "Missing_Skill": "Amadeus / GDS Systems",
+    "Recommended_Certification": "IATA Certification",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Video Editor",
+    "Current_Skill": "Storytelling",
+    "Missing_Skill": "Motion Graphics",
+    "Recommended_Certification": "Adobe Certified Professional",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  {
+    "Desired_Career": "Video Editor",
+    "Current_Skill": "Video Editing",
+    "Missing_Skill": "Motion Graphics",
+    "Recommended_Certification": "Adobe Certified Professional",
+    "observed_skill_gap_levels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  }
+]

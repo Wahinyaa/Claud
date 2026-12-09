@@ -1,0 +1,2017 @@
+
+import React, { useState } from 'react';
+import {
+    ActivityIndicator,
+    ImageBackground,
+    KeyboardAvoidingView,
+    Platform,
+    Pressable,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    View,
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+
+import { useOnboarding } from '../../src/context/OnboardingContext';
+import { registerStudent } from '../services/api';
+
+const backgroundImage = require('../../assets/images/backgrounds/patterns3.jpeg');
+
+const COLORS = {
+    background: '#071B27',
+    surface: '#102B39',
+    input: '#0B222E',
+    teal: '#008F89',
+    tealLight: '#55C7C0',
+    paleTeal: '#B8E8DF',
+    gold: '#FFB000',
+    white: '#FFFFFF',
+    muted: '#B6C6CD',
+    border: '#294653',
+    error: '#F28B8B',
+};
+
+export default function RegisterScreen() {
+    const router = useRouter();
+    const { setName } = useOnboarding();
+
+    const [fullName, setFullName] = useState('');
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
+
+    const [showPassword, setShowPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] =
+        useState(false);
+
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState('');
+
+    const handleRegister = async () => {
+        setError('');
+
+        const cleanName = fullName.trim();
+        const cleanEmail = email.trim().toLowerCase();
+
+        if (!cleanName || !cleanEmail || !password || !confirmPassword) {
+            setError('Please complete all fields.');
+            return;
+        }
+
+        if (password.length < 8) {
+            setError('Your password must contain at least 8 characters.');
+            return;
+        }
+
+        if (password !== confirmPassword) {
+            setError('Your passwords do not match.');
+            return;
+        }
+
+        try {
+            setLoading(true);
+
+            const result = await registerStudent({
+                full_name: cleanName,
+                email: cleanEmail,
+                password,
+                confirm_password: confirmPassword,
+            });
+
+            setName(result.user.full_name);
+
+            router.replace('/onboarding/profile');
+        } catch (err) {
+            setError(
+                err instanceof Error
+                    ? err.message
+                    : 'Registration failed. Please try again.'
+            );
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    return (
+        <ImageBackground
+            source={backgroundImage}
+            style={styles.background}
+            resizeMode="cover"
+        >
+            <View style={styles.overlay} />
+
+            <KeyboardAvoidingView
+                style={styles.container}
+                behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+            >
+                <ScrollView
+                    contentContainerStyle={styles.scrollContent}
+                    keyboardShouldPersistTaps="handled"
+                    showsVerticalScrollIndicator={false}
+                >
+                    <View style={styles.topRow}>
+                        <Pressable
+                            style={styles.backButton}
+                            onPress={() => router.back()}
+                            hitSlop={8}
+                        >
+                            <Ionicons
+                                name="arrow-back"
+                                size={19}
+                                color={COLORS.white}
+                            />
+                        </Pressable>
+
+                        <View style={styles.secureLabel}>
+                            <Ionicons
+                                name="shield-checkmark-outline"
+                                size={13}
+                                color={COLORS.paleTeal}
+                            />
+                            <Text style={styles.secureText}>
+                                CREATE YOUR PROFILE
+                            </Text>
+                        </View>
+                    </View>
+
+                    <View style={styles.brandSection}>
+                        <View style={styles.logo}>
+                            <Ionicons
+                                name="bulb-outline"
+                                size={30}
+                                color={COLORS.white}
+                            />
+                            <View style={styles.logoAccent} />
+                        </View>
+
+                        <Text style={styles.brand}>
+                            CAREER INTELLIGENCE
+                        </Text>
+
+                        <Text style={styles.tagline}>
+                            Your journey to a more informed future starts here.
+                        </Text>
+                    </View>
+
+                    <View style={styles.formCard}>
+                        <View style={styles.headingRow}>
+                            <View style={styles.headingAccent} />
+                            <Text style={styles.title}>
+                                Create your account.
+                            </Text>
+                        </View>
+
+                        <Text style={styles.subtitle}>
+                            Set up your account to explore your strengths,
+                            academic interests and career opportunities.
+                        </Text>
+
+                        <View style={styles.form}>
+                            <Text style={styles.label}>FULL NAME</Text>
+
+                            <View style={styles.inputContainer}>
+                                <Ionicons
+                                    name="person-outline"
+                                    size={18}
+                                    color={COLORS.tealLight}
+                                />
+
+                                <TextInput
+                                    style={styles.input}
+                                    placeholder="Enter your full name"
+                                    placeholderTextColor="#8299A3"
+                                    value={fullName}
+                                    onChangeText={setFullName}
+                                    autoCapitalize="words"
+                                    autoCorrect={false}
+                                    editable={!loading}
+                                    autoComplete="name"
+                                />
+                            </View>
+
+                            <Text style={styles.label}>EMAIL ADDRESS</Text>
+
+                            <View style={styles.inputContainer}>
+                                <Ionicons
+                                    name="mail-outline"
+                                    size={18}
+                                    color={COLORS.tealLight}
+                                />
+
+                                <TextInput
+                                    style={styles.input}
+                                    placeholder="Enter your email"
+                                    placeholderTextColor="#8299A3"
+                                    value={email}
+                                    onChangeText={setEmail}
+                                    keyboardType="email-address"
+                                    autoCapitalize="none"
+                                    autoCorrect={false}
+                                    editable={!loading}
+                                    autoComplete="email"
+                                />
+                            </View>
+
+                            <Text style={styles.label}>PASSWORD</Text>
+
+                            <View style={styles.inputContainer}>
+                                <Ionicons
+                                    name="lock-closed-outline"
+                                    size={18}
+                                    color={COLORS.tealLight}
+                                />
+
+                                <TextInput
+                                    style={styles.input}
+                                    placeholder="At least 8 characters"
+                                    placeholderTextColor="#8299A3"
+                                    value={password}
+                                    onChangeText={setPassword}
+                                    secureTextEntry={!showPassword}
+                                    autoCapitalize="none"
+                                    editable={!loading}
+                                    autoComplete="new-password"
+                                />
+
+                                <Pressable
+                                    onPress={() =>
+                                        setShowPassword(previous => !previous)
+                                    }
+                                    disabled={loading}
+                                    hitSlop={8}
+                                >
+                                    <Ionicons
+                                        name={
+                                            showPassword
+                                                ? 'eye-off-outline'
+                                                : 'eye-outline'
+                                        }
+                                        size={19}
+                                        color={COLORS.muted}
+                                    />
+                                </Pressable>
+                            </View>
+
+                            <Text style={styles.passwordHint}>
+                                Use at least 8 characters for your password.
+                            </Text>
+
+                            <Text style={styles.label}>
+                                CONFIRM PASSWORD
+                            </Text>
+
+                            <View style={styles.inputContainer}>
+                                <Ionicons
+                                    name="shield-checkmark-outline"
+                                    size={18}
+                                    color={COLORS.tealLight}
+                                />
+
+                                <TextInput
+                                    style={styles.input}
+                                    placeholder="Enter your password again"
+                                    placeholderTextColor="#8299A3"
+                                    value={confirmPassword}
+                                    onChangeText={setConfirmPassword}
+                                    secureTextEntry={!showConfirmPassword}
+                                    autoCapitalize="none"
+                                    editable={!loading}
+                                    autoComplete="new-password"
+                                />
+
+                                <Pressable
+                                    onPress={() =>
+                                        setShowConfirmPassword(
+                                            previous => !previous
+                                        )
+                                    }
+                                    disabled={loading}
+                                    hitSlop={8}
+                                >
+                                    <Ionicons
+                                        name={
+                                            showConfirmPassword
+                                                ? 'eye-off-outline'
+                                                : 'eye-outline'
+                                        }
+                                        size={19}
+                                        color={COLORS.muted}
+                                    />
+                                </Pressable>
+                            </View>
+
+                            {error ? (
+                                <View style={styles.errorContainer}>
+                                    <Ionicons
+                                        name="alert-circle-outline"
+                                        size={18}
+                                        color={COLORS.error}
+                                    />
+                                    <Text style={styles.errorText}>
+                                        {error}
+                                    </Text>
+                                </View>
+                            ) : null}
+
+                            <Pressable
+                                style={[
+                                    styles.registerButton,
+                                    loading && styles.disabledButton,
+                                ]}
+                                onPress={handleRegister}
+                                disabled={loading}
+                            >
+                                {loading ? (
+                                    <ActivityIndicator color={COLORS.white} />
+                                ) : (
+                                    <>
+                                        <Text style={styles.buttonText}>
+                                            Create account
+                                        </Text>
+
+                                        <Ionicons
+                                            name="arrow-forward"
+                                            size={18}
+                                            color={COLORS.white}
+                                        />
+                                    </>
+                                )}
+                            </Pressable>
+                        </View>
+
+                        <View style={styles.dividerRow}>
+                            <View style={styles.divider} />
+                            <Text style={styles.dividerText}>
+                                ALREADY REGISTERED?
+                            </Text>
+                            <View style={styles.divider} />
+                        </View>
+
+                        <Pressable
+                            style={styles.loginButton}
+                            onPress={() => router.replace('/auth/login')}
+                            disabled={loading}
+                        >
+                            <Text style={styles.loginButtonText}>
+                                Sign in to your account
+                            </Text>
+
+                            <Ionicons
+                                name="arrow-forward"
+                                size={17}
+                                color={COLORS.paleTeal}
+                            />
+                        </Pressable>
+                    </View>
+
+                    <View style={styles.footer}>
+                        <Text style={styles.footerText}>
+                            AI CAREER INTELLIGENCE
+                        </Text>
+                        <View style={styles.footerDot} />
+                        <Text style={styles.footerText}>
+                            YOUR FUTURE, IN FOCUS
+                        </Text>
+                    </View>
+                </ScrollView>
+            </KeyboardAvoidingView>
+        </ImageBackground>
+    );
+}
+
+const styles = StyleSheet.create({
+    background: {
+        flex: 1,
+        backgroundColor: COLORS.background,
+    },
+    overlay: {
+        ...StyleSheet.absoluteFill,
+        backgroundColor: 'rgba(3, 13, 20, 0.78)',
+    },
+    container: {
+        flex: 1,
+    },
+    scrollContent: {
+        flexGrow: 1,
+        paddingHorizontal: 23,
+        paddingTop: 25,
+        paddingBottom: 28,
+    },
+    topRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: 23,
+    },
+    backButton: {
+        width: 39,
+        height: 39,
+        borderRadius: 12,
+        backgroundColor: 'rgba(16, 43, 57, 0.9)',
+        borderWidth: 1,
+        borderColor: COLORS.border,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    secureLabel: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        backgroundColor: 'rgba(16, 43, 57, 0.85)',
+        borderRadius: 20,
+        borderWidth: 1,
+        borderColor: COLORS.border,
+        paddingHorizontal: 11,
+        paddingVertical: 7,
+    },
+    secureText: {
+        color: COLORS.paleTeal,
+        fontSize: 8,
+        fontWeight: '700',
+        letterSpacing: 0.8,
+    },
+    brandSection: {
+        alignItems: 'center',
+        marginBottom: 21,
+    },
+    logo: {
+        width: 55,
+        height: 55,
+        borderRadius: 18,
+        backgroundColor: COLORS.teal,
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginBottom: 12,
+        borderWidth: 1,
+        borderColor: COLORS.tealLight,
+    },
+    logoAccent: {
+        position: 'absolute',
+        width: 8,
+        height: 8,
+        borderRadius: 4,
+        backgroundColor: COLORS.gold,
+        top: 7,
+        right: 7,
+    },
+    brand: {
+        color: COLORS.paleTeal,
+        fontSize: 11,
+        fontWeight: '800',
+        letterSpacing: 2.2,
+    },
+    tagline: {
+        color: COLORS.muted,
+        fontSize: 9,
+        marginTop: 6,
+        textAlign: 'center',
+    },
+    formCard: {
+        backgroundColor: 'rgba(16, 43, 57, 0.97)',
+        borderRadius: 22,
+        borderWidth: 1,
+        borderColor: COLORS.border,
+        padding: 19,
+        shadowColor: '#000000',
+        shadowOffset: { width: 0, height: 10 },
+        shadowOpacity: 0.25,
+        shadowRadius: 18,
+        elevation: 8,
+    },
+    headingRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 10,
+    },
+    headingAccent: {
+        width: 4,
+        height: 27,
+        borderRadius: 3,
+        backgroundColor: COLORS.gold,
+    },
+    title: {
+        color: COLORS.white,
+        fontSize: 22,
+        fontWeight: '800',
+        letterSpacing: -0.4,
+        flex: 1,
+    },
+    subtitle: {
+        color: COLORS.muted,
+        fontSize: 10,
+        lineHeight: 17,
+        marginTop: 8,
+        marginBottom: 14,
+    },
+    form: {
+        width: '100%',
+    },
+    label: {
+        color: COLORS.paleTeal,
+        fontSize: 9,
+        fontWeight: '700',
+        letterSpacing: 1,
+        marginBottom: 7,
+        marginTop: 13,
+    },
+    inputContainer: {
+        minHeight: 49,
+        borderWidth: 1,
+        borderColor: COLORS.border,
+        borderRadius: 12,
+        paddingHorizontal: 12,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 9,
+        backgroundColor: COLORS.input,
+    },
+    input: {
+        flex: 1,
+        minHeight: 47,
+        color: COLORS.white,
+        fontSize: 11,
+        paddingVertical: 0,
+    },
+    passwordHint: {
+        color: '#91A8B1',
+        fontSize: 8,
+        marginTop: 6,
+    },
+    errorContainer: {
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        gap: 8,
+        backgroundColor: 'rgba(120, 38, 44, 0.25)',
+        borderWidth: 1,
+        borderColor: 'rgba(242, 139, 139, 0.35)',
+        padding: 11,
+        borderRadius: 10,
+        marginTop: 14,
+    },
+    errorText: {
+        flex: 1,
+        color: COLORS.error,
+        fontSize: 10,
+        lineHeight: 16,
+    },
+    registerButton: {
+        minHeight: 50,
+        backgroundColor: COLORS.teal,
+        borderRadius: 12,
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        gap: 10,
+        marginTop: 21,
+    },
+    disabledButton: {
+        opacity: 0.6,
+    },
+    buttonText: {
+        color: COLORS.white,
+        fontSize: 11,
+        fontWeight: '800',
+        letterSpacing: 0.3,
+    },
+    dividerRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 10,
+        marginTop: 20,
+        marginBottom: 13,
+    },
+    divider: {
+        flex: 1,
+        height: 1,
+        backgroundColor: COLORS.border,
+    },
+    dividerText: {
+        color: COLORS.muted,
+        fontSize: 7,
+        fontWeight: '700',
+        letterSpacing: 0.9,
+    },
+    loginButton: {
+        minHeight: 44,
+        borderRadius: 11,
+        borderWidth: 1,
+        borderColor: COLORS.teal,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 8,
+        backgroundColor: 'rgba(0, 143, 137, 0.08)',
+    },
+    loginButtonText: {
+        color: COLORS.paleTeal,
+        fontSize: 10,
+        fontWeight: '700',
+    },
+    footer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 8,
+        marginTop: 20,
+    },
+    footerText: {
+        color: '#8EA4AD',
+        fontSize: 7,
+        fontWeight: '700',
+        letterSpacing: 1,
+    },
+    footerDot: {
+        width: 3,
+        height: 3,
+        borderRadius: 2,
+        backgroundColor: COLORS.gold,
+    },
+});
+
+import React, { useState } from 'react';
+import {
+    ActivityIndicator,
+    ImageBackground,
+    KeyboardAvoidingView,
+    Platform,
+    Pressable,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    View,
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+
+import { useOnboarding } from '../../src/context/OnboardingContext';
+import {
+    loginStudent,
+    getStudentProfile,
+    getStoredToken,
+    getLatestCV,
+} from '../services/api';
+
+import type {
+    GenderType,
+    JourneyType,
+    QualificationType,
+    PersonalityAnswers,
+} from '../../src/context/OnboardingContext';
+
+const backgroundImage = require('../../assets/images/backgrounds/patterns3.jpeg');
+
+const COLORS = {
+    background: '#071B27',
+    surface: '#102B39',
+    input: '#0B222E',
+    teal: '#008F89',
+    tealLight: '#55C7C0',
+    paleTeal: '#B8E8DF',
+    gold: '#FFB000',
+    white: '#FFFFFF',
+    muted: '#B6C6CD',
+    border: '#294653',
+    error: '#F28B8B',
+};
+
+const VALID_JOURNEYS: JourneyType[] = [
+    'after-cbc',
+    'after-kcse',
+    'university',
+    'graduate',
+];
+
+const VALID_GENDERS: GenderType[] = [
+    'male',
+    'female',
+    'other',
+    'prefer-not-to-say',
+    '',
+];
+
+const VALID_QUALIFICATIONS: QualificationType[] = [
+    'kcse',
+    'degree',
+    'higher-diploma',
+    'diploma',
+    'craft-certificate',
+    'artisan-certificate',
+    'short-course',
+    'certificate',
+    'retake-artisan',
+    '',
+];
+
+export default function LoginScreen() {
+    const router = useRouter();
+
+    const {
+        setName,
+        setAge,
+        setGender,
+        setJourney,
+        setQualification,
+        setCourse,
+        setYearOfStudy,
+        setKcseGrade,
+        setAcademic,
+        setPersonality,
+        setPersonalityAnswers,
+        setPersonalityDescription,
+        setHobbies,
+        setCVAnalysis,
+        clearCVAnalysis,
+        setSkillGapAssessment,
+    } = useOnboarding();
+
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState('');
+
+    const restoreStudentProfile = async () => {
+        const token = await getStoredToken();
+
+        if (!token) {
+            throw new Error(
+                'Authentication token was not saved. Please sign in again.'
+            );
+        }
+
+        const profile = await getStudentProfile(token);
+
+        setName(profile.full_name || '');
+
+        setAge(
+            profile.age !== null && profile.age !== undefined
+                ? String(profile.age)
+                : ''
+        );
+
+        const gender = VALID_GENDERS.includes(
+            profile.gender as GenderType
+        )
+            ? (profile.gender as GenderType)
+            : '';
+
+        setGender(gender);
+
+        const journey =
+            profile.journey &&
+            VALID_JOURNEYS.includes(profile.journey as JourneyType)
+                ? (profile.journey as JourneyType)
+                : null;
+
+        if (journey) {
+            setJourney(journey);
+        }
+
+        const qualification = VALID_QUALIFICATIONS.includes(
+            profile.qualification as QualificationType
+        )
+            ? (profile.qualification as QualificationType)
+            : '';
+
+        setQualification(qualification);
+        setCourse(profile.course || '');
+        setYearOfStudy(profile.year_of_study || '');
+        setKcseGrade(profile.kcse_grade || '');
+
+        const academicInformation =
+            profile.academic_information &&
+            typeof profile.academic_information === 'object'
+                ? profile.academic_information
+                : {};
+
+        setAcademic({
+            ...academicInformation,
+            qualification,
+            currentCourse: profile.course || '',
+            yearOfStudy: profile.year_of_study || '',
+            kcseGrade: profile.kcse_grade || '',
+            interests: Array.isArray(profile.interests)
+                ? profile.interests
+                : [],
+            skills: Array.isArray(profile.skills)
+                ? profile.skills
+                : [],
+        });
+
+        const personalityResults = profile.personality_results || {};
+        const traits = personalityResults.traits;
+        const answers = personalityResults.answers;
+        const description = personalityResults.description;
+
+        setPersonality(
+            Array.isArray(traits)
+                ? traits.filter(
+                    (item): item is string =>
+                        typeof item === 'string'
+                )
+                : []
+        );
+
+        setPersonalityAnswers(
+            answers &&
+            typeof answers === 'object' &&
+            !Array.isArray(answers)
+                ? (answers as PersonalityAnswers)
+                : {}
+        );
+
+        setPersonalityDescription(
+            typeof description === 'string'
+                ? description
+                : ''
+        );
+
+        setHobbies(
+            Array.isArray(profile.hobbies)
+                ? profile.hobbies.join(', ')
+                : profile.hobbies || ''
+        );
+
+        clearCVAnalysis();
+        setSkillGapAssessment(null);
+
+        try {
+            const latestCV = await getLatestCV(token);
+
+            if (latestCV.cv) {
+                setCVAnalysis({
+                    cvId: latestCV.cv.id,
+                    filename: latestCV.cv.filename,
+                    extractedData: latestCV.cv.extracted_data || {},
+                    analysisResults: latestCV.cv.analysis_results || {},
+                });
+            }
+
+            setSkillGapAssessment(
+                latestCV.skill_gap_assessment || null
+            );
+        } catch {
+            clearCVAnalysis();
+            setSkillGapAssessment(null);
+        }
+
+        return {
+            age: profile.age,
+            gender,
+            journey,
+        };
+    };
+
+    const handleLogin = async () => {
+        const normalizedEmail = email.trim().toLowerCase();
+
+        if (!normalizedEmail || !password) {
+            setError('Please enter your email address and password.');
+            return;
+        }
+
+        setError('');
+        setLoading(true);
+
+        try {
+            await loginStudent({
+                email: normalizedEmail,
+                password,
+            });
+
+            const profileStatus = await restoreStudentProfile();
+
+            if (
+                profileStatus.age === null ||
+                profileStatus.age === undefined ||
+                !profileStatus.gender
+            ) {
+                router.replace('/onboarding/profile');
+            } else if (!profileStatus.journey) {
+                router.replace('/onboarding/journey');
+            } else {
+                router.replace('/(tabs)');
+            }
+        } catch (err) {
+            setError(
+                err instanceof Error
+                    ? err.message
+                    : 'Login failed. Please try again.'
+            );
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    return (
+        <ImageBackground
+            source={backgroundImage}
+            style={styles.background}
+            resizeMode="cover"
+        >
+            <View style={styles.overlay} />
+
+            <KeyboardAvoidingView
+                style={styles.container}
+                behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+            >
+                <ScrollView
+                    contentContainerStyle={styles.scrollContent}
+                    keyboardShouldPersistTaps="handled"
+                    showsVerticalScrollIndicator={false}
+                >
+                    <View style={styles.topRow}>
+                        <Pressable
+                            style={styles.backButton}
+                            onPress={() => router.back()}
+                            hitSlop={8}
+                        >
+                            <Ionicons
+                                name="arrow-back"
+                                size={19}
+                                color={COLORS.white}
+                            />
+                        </Pressable>
+
+                        <View style={styles.secureLabel}>
+                            <Ionicons
+                                name="shield-checkmark-outline"
+                                size={13}
+                                color={COLORS.paleTeal}
+                            />
+                            <Text style={styles.secureText}>
+                                SECURE ACCESS
+                            </Text>
+                        </View>
+                    </View>
+
+                    <View style={styles.brandSection}>
+                        <View style={styles.logo}>
+                            <Ionicons
+                                name="bulb-outline"
+                                size={30}
+                                color={COLORS.white}
+                            />
+                            <View style={styles.logoAccent} />
+                        </View>
+
+                        <Text style={styles.brand}>
+                            CAREER INTELLIGENCE
+                        </Text>
+
+                        <Text style={styles.tagline}>
+                            Discover your potential. Define your future.
+                        </Text>
+                    </View>
+
+                    <View style={styles.formCard}>
+                        <View style={styles.headingRow}>
+                            <View style={styles.headingAccent} />
+                            <Text style={styles.title}>
+                                Welcome back.
+                            </Text>
+                        </View>
+
+                        <Text style={styles.subtitle}>
+                            Sign in to continue building your academic
+                            and career journey.
+                        </Text>
+
+                        <View style={styles.form}>
+                            <Text style={styles.label}>EMAIL ADDRESS</Text>
+
+                            <View style={styles.inputContainer}>
+                                <Ionicons
+                                    name="mail-outline"
+                                    size={18}
+                                    color={COLORS.tealLight}
+                                />
+
+                                <TextInput
+                                    style={styles.input}
+                                    placeholder="Enter your email"
+                                    placeholderTextColor="#8299A3"
+                                    value={email}
+                                    onChangeText={setEmail}
+                                    keyboardType="email-address"
+                                    autoCapitalize="none"
+                                    autoCorrect={false}
+                                    editable={!loading}
+                                    autoComplete="email"
+                                />
+                            </View>
+
+                            <Text style={styles.label}>PASSWORD</Text>
+
+                            <View style={styles.inputContainer}>
+                                <Ionicons
+                                    name="lock-closed-outline"
+                                    size={18}
+                                    color={COLORS.tealLight}
+                                />
+
+                                <TextInput
+                                    style={styles.input}
+                                    placeholder="Enter your password"
+                                    placeholderTextColor="#8299A3"
+                                    value={password}
+                                    onChangeText={setPassword}
+                                    secureTextEntry={!showPassword}
+                                    autoCapitalize="none"
+                                    editable={!loading}
+                                    autoComplete="current-password"
+                                />
+
+                                <Pressable
+                                    onPress={() =>
+                                        setShowPassword(previous => !previous)
+                                    }
+                                    disabled={loading}
+                                    hitSlop={8}
+                                >
+                                    <Ionicons
+                                        name={
+                                            showPassword
+                                                ? 'eye-off-outline'
+                                                : 'eye-outline'
+                                        }
+                                        size={19}
+                                        color={COLORS.muted}
+                                    />
+                                </Pressable>
+                            </View>
+
+                            {error ? (
+                                <View style={styles.errorContainer}>
+                                    <Ionicons
+                                        name="alert-circle-outline"
+                                        size={18}
+                                        color={COLORS.error}
+                                    />
+                                    <Text style={styles.errorText}>
+                                        {error}
+                                    </Text>
+                                </View>
+                            ) : null}
+
+                            <Pressable
+                                style={[
+                                    styles.loginButton,
+                                    loading && styles.disabledButton,
+                                ]}
+                                onPress={handleLogin}
+                                disabled={loading}
+                            >
+                                {loading ? (
+                                    <ActivityIndicator color={COLORS.white} />
+                                ) : (
+                                    <>
+                                        <Text style={styles.loginButtonText}>
+                                            Sign In
+                                        </Text>
+                                        <Ionicons
+                                            name="arrow-forward"
+                                            size={18}
+                                            color={COLORS.white}
+                                        />
+                                    </>
+                                )}
+                            </Pressable>
+                        </View>
+
+                        <View style={styles.dividerRow}>
+                            <View style={styles.divider} />
+                            <Text style={styles.dividerText}>NEW HERE?</Text>
+                            <View style={styles.divider} />
+                        </View>
+
+                        <Pressable
+                            style={styles.createAccountButton}
+                            onPress={() =>
+                                router.replace('/auth/register')
+                            }
+                            disabled={loading}
+                        >
+                            <Text style={styles.createAccountText}>
+                                Create an account
+                            </Text>
+                            <Ionicons
+                                name="arrow-forward"
+                                size={17}
+                                color={COLORS.paleTeal}
+                            />
+                        </Pressable>
+                    </View>
+
+                    <View style={styles.footer}>
+                        <Text style={styles.footerText}>
+                            AI CAREER INTELLIGENCE
+                        </Text>
+                        <View style={styles.footerDot} />
+                        <Text style={styles.footerText}>
+                            YOUR FUTURE, IN FOCUS
+                        </Text>
+                    </View>
+                </ScrollView>
+            </KeyboardAvoidingView>
+        </ImageBackground>
+    );
+}
+
+const styles = StyleSheet.create({
+    background: {
+        flex: 1,
+        backgroundColor: COLORS.background,
+    },
+    overlay: {
+        ...StyleSheet.absoluteFill,
+        backgroundColor: 'rgba(3, 13, 20, 0.78)',
+    },
+    container: {
+        flex: 1,
+    },
+    scrollContent: {
+        flexGrow: 1,
+        justifyContent: 'center',
+        paddingHorizontal: 23,
+        paddingTop: 28,
+        paddingBottom: 30,
+    },
+    topRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: 28,
+    },
+    backButton: {
+        width: 39,
+        height: 39,
+        borderRadius: 12,
+        backgroundColor: 'rgba(16, 43, 57, 0.9)',
+        borderWidth: 1,
+        borderColor: COLORS.border,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    secureLabel: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        backgroundColor: 'rgba(16, 43, 57, 0.85)',
+        borderRadius: 20,
+        borderWidth: 1,
+        borderColor: COLORS.border,
+        paddingHorizontal: 11,
+        paddingVertical: 7,
+    },
+    secureText: {
+        color: COLORS.paleTeal,
+        fontSize: 8,
+        fontWeight: '700',
+        letterSpacing: 1,
+    },
+    brandSection: {
+        alignItems: 'center',
+        marginBottom: 25,
+    },
+    logo: {
+        width: 59,
+        height: 59,
+        borderRadius: 19,
+        backgroundColor: COLORS.teal,
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginBottom: 14,
+        borderWidth: 1,
+        borderColor: COLORS.tealLight,
+    },
+    logoAccent: {
+        position: 'absolute',
+        width: 8,
+        height: 8,
+        borderRadius: 4,
+        backgroundColor: COLORS.gold,
+        top: 8,
+        right: 8,
+    },
+    brand: {
+        color: COLORS.paleTeal,
+        fontSize: 11,
+        fontWeight: '800',
+        letterSpacing: 2.2,
+    },
+    tagline: {
+        color: COLORS.muted,
+        fontSize: 10,
+        marginTop: 7,
+        textAlign: 'center',
+    },
+    formCard: {
+        backgroundColor: 'rgba(16, 43, 57, 0.97)',
+        borderRadius: 22,
+        borderWidth: 1,
+        borderColor: COLORS.border,
+        padding: 20,
+        shadowColor: '#000000',
+        shadowOffset: { width: 0, height: 10 },
+        shadowOpacity: 0.25,
+        shadowRadius: 18,
+        elevation: 8,
+    },
+    headingRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 10,
+    },
+    headingAccent: {
+        width: 4,
+        height: 28,
+        borderRadius: 3,
+        backgroundColor: COLORS.gold,
+    },
+    title: {
+        color: COLORS.white,
+        fontSize: 25,
+        fontWeight: '800',
+        letterSpacing: -0.5,
+    },
+    subtitle: {
+        color: COLORS.muted,
+        fontSize: 11,
+        lineHeight: 18,
+        marginTop: 9,
+        marginBottom: 22,
+    },
+    form: {
+        width: '100%',
+    },
+    label: {
+        color: COLORS.paleTeal,
+        fontSize: 9,
+        fontWeight: '700',
+        letterSpacing: 1,
+        marginBottom: 8,
+        marginTop: 15,
+    },
+    inputContainer: {
+        minHeight: 52,
+        borderWidth: 1,
+        borderColor: COLORS.border,
+        borderRadius: 12,
+        paddingHorizontal: 13,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 10,
+        backgroundColor: COLORS.input,
+    },
+    input: {
+        flex: 1,
+        minHeight: 50,
+        color: COLORS.white,
+        fontSize: 12,
+        paddingVertical: 0,
+    },
+    errorContainer: {
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        gap: 8,
+        backgroundColor: 'rgba(120, 38, 44, 0.25)',
+        borderWidth: 1,
+        borderColor: 'rgba(242, 139, 139, 0.35)',
+        padding: 11,
+        borderRadius: 10,
+        marginTop: 14,
+    },
+    errorText: {
+        flex: 1,
+        color: COLORS.error,
+        fontSize: 10,
+        lineHeight: 16,
+    },
+    loginButton: {
+        minHeight: 51,
+        backgroundColor: COLORS.teal,
+        borderRadius: 12,
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        gap: 10,
+        marginTop: 24,
+    },
+    disabledButton: {
+        opacity: 0.6,
+    },
+    loginButtonText: {
+        color: COLORS.white,
+        fontSize: 12,
+        fontWeight: '800',
+        letterSpacing: 0.4,
+    },
+    dividerRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 10,
+        marginTop: 22,
+        marginBottom: 15,
+    },
+    divider: {
+        flex: 1,
+        height: 1,
+        backgroundColor: COLORS.border,
+    },
+    dividerText: {
+        color: COLORS.muted,
+        fontSize: 8,
+        fontWeight: '700',
+        letterSpacing: 1.2,
+    },
+    createAccountButton: {
+        minHeight: 45,
+        borderRadius: 11,
+        borderWidth: 1,
+        borderColor: COLORS.teal,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 8,
+        backgroundColor: 'rgba(0, 143, 137, 0.08)',
+    },
+    createAccountText: {
+        color: COLORS.paleTeal,
+        fontSize: 11,
+        fontWeight: '700',
+    },
+    footer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 8,
+        marginTop: 24,
+    },
+    footerText: {
+        color: '#8EA4AD',
+        fontSize: 7,
+        fontWeight: '700',
+        letterSpacing: 1,
+    },
+    footerDot: {
+        width: 3,
+        height: 3,
+        borderRadius: 2,
+        backgroundColor: COLORS.gold,
+    },
+});
+
+import * as SecureStore from "expo-secure-store";
+
+export const API_BASE_URL = "http://192.168.1.111:8001";
+
+const TOKEN_KEY = "student_auth_token";
+
+export interface RegistrationData {
+    full_name: string;
+    email: string;
+    password: string;
+    confirm_password: string;
+}
+
+export interface LoginData {
+    email: string;
+    password: string;
+}
+
+export interface AuthResponse {
+    message: string;
+    token: string;
+    user: {
+        id: number;
+        email: string;
+        full_name: string;
+    };
+}
+
+export interface StudentProfile {
+    full_name: string;
+    email: string;
+    age: number | null;
+    gender: string;
+    journey: string | null;
+    qualification: string;
+    course: string;
+    year_of_study: string;
+    kcse_grade: string;
+    academic_information: Record<string, unknown>;
+    interests: string[];
+    skills: string[];
+    personality_results: Record<string, unknown>;
+    career_goals: string[];
+    hobbies: string[];
+    created_at?: string;
+    updated_at?: string;
+}
+
+export interface AssessmentHistoryItem {
+    id: number;
+    assessment_type: string;
+    input_data: Record<string, unknown>;
+    result_data: Record<string, unknown>;
+    cv_analysis: {
+        id: string;
+        filename: string;
+        file_type: string;
+        status: string;
+    } | null;
+    created_at: string;
+}
+
+export interface AssessmentHistoryResponse {
+    count: number;
+    results: AssessmentHistoryItem[];
+}
+
+export interface LatestCVResponse {
+    cv: {
+        id: string;
+        filename: string;
+        file_type: string;
+        status: string;
+        extracted_data: Record<string, unknown>;
+        analysis_results: Record<string, unknown>;
+    } | null;
+    skill_gap_assessment: Record<string, unknown> | null;
+}
+
+async function request<T>(
+    endpoint: string,
+    options: RequestInit = {},
+    token?: string,
+): Promise<T> {
+    const headers: Record<string, string> = {
+        ...(options.body instanceof FormData
+            ? {}
+            : { "Content-Type": "application/json" }),
+        ...(options.headers as Record<string, string> || {}),
+    };
+
+    if (token) {
+        headers.Authorization = `Token ${token}`;
+    }
+
+    let response: Response;
+
+    try {
+        response = await fetch(`${API_BASE_URL}${endpoint}`, {
+            ...options,
+            headers,
+        });
+    } catch {
+        throw new Error(
+            "Unable to connect to the server. Check your connection and confirm that Django is running.",
+        );
+    }
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        const message =
+            data.error ||
+            data.detail ||
+            data.message ||
+            Object.entries(data)
+                .map(([key, value]) => {
+                    const message = Array.isArray(value)
+                        ? value.join(", ")
+                        : String(value);
+
+                    return `${key}: ${message}`;
+                })
+                .join("\n") ||
+            "The request could not be completed.";
+
+        throw new Error(String(message));
+    }
+
+    return data as T;
+}
+
+export async function registerStudent(
+    details: RegistrationData,
+): Promise<AuthResponse> {
+    const result = await request<AuthResponse>(
+        "/api/auth/register/",
+        {
+            method: "POST",
+            body: JSON.stringify(details),
+        },
+    );
+
+    await SecureStore.setItemAsync(TOKEN_KEY, result.token);
+
+    return result;
+}
+
+export async function loginStudent(
+    credentials: LoginData,
+): Promise<AuthResponse> {
+    const result = await request<AuthResponse>(
+        "/api/auth/login/",
+        {
+            method: "POST",
+            body: JSON.stringify(credentials),
+        },
+    );
+
+    await SecureStore.setItemAsync(TOKEN_KEY, result.token);
+
+    return result;
+}
+
+export async function getStoredToken(): Promise<string | null> {
+    return SecureStore.getItemAsync(TOKEN_KEY);
+}
+
+export async function getStudentProfile(
+    token: string,
+): Promise<StudentProfile> {
+    return request<StudentProfile>(
+        "/api/auth/profile/",
+        { method: "GET" },
+        token,
+    );
+}
+
+export async function updateStudentProfile(
+    token: string,
+    profile: Partial<StudentProfile>,
+): Promise<StudentProfile> {
+    return request<StudentProfile>(
+        "/api/auth/profile/",
+        {
+            method: "PATCH",
+            body: JSON.stringify(profile),
+        },
+        token,
+    );
+}
+
+export async function getAssessmentHistory(
+    token?: string,
+): Promise<AssessmentHistoryResponse> {
+    const authToken = token || await getStoredToken();
+
+    if (!authToken) {
+        throw new Error(
+            "You are not authenticated. Please log in again.",
+        );
+    }
+
+    return request<AssessmentHistoryResponse>(
+        "/api/recommendations/history/",
+        { method: "GET" },
+        authToken,
+    );
+}
+
+export async function getLatestCV(
+    token?: string,
+): Promise<LatestCVResponse> {
+    const authToken = token || await getStoredToken();
+
+    if (!authToken) {
+        throw new Error(
+            "You are not authenticated. Please log in again.",
+        );
+    }
+
+    return request<LatestCVResponse>(
+        "/api/cv/latest/",
+        { method: "GET" },
+        authToken,
+    );
+}
+
+export async function logoutStudent(): Promise<void> {
+    const token = await getStoredToken();
+
+    try {
+        if (token) {
+            await request<{ message: string }>(
+                "/api/auth/logout/",
+                { method: "POST" },
+                token,
+            );
+        }
+    } finally {
+        await SecureStore.deleteItemAsync(TOKEN_KEY);
+    }
+}
+
+from django.contrib.auth.models import User
+from django.contrib.auth.password_validation import validate_password
+from rest_framework import serializers
+
+from .models import StudentProfile
+
+
+class RegistrationSerializer(serializers.Serializer):
+    full_name = serializers.CharField(
+        max_length=200,
+        trim_whitespace=True,
+    )
+    email = serializers.EmailField()
+    password = serializers.CharField(
+        write_only=True,
+        min_length=8,
+        trim_whitespace=False,
+    )
+    confirm_password = serializers.CharField(
+        write_only=True,
+        trim_whitespace=False,
+    )
+
+    def validate_full_name(self, value):
+        value = " ".join(value.split())
+
+        if not value:
+            raise serializers.ValidationError(
+                "Full name is required."
+            )
+
+        return value
+
+    def validate_email(self, value):
+        value = value.strip().lower()
+
+        if len(value) > 150:
+            raise serializers.ValidationError(
+                "Email address must not exceed 150 characters."
+            )
+
+        if User.objects.filter(email__iexact=value).exists():
+            raise serializers.ValidationError(
+                "An account with this email already exists."
+            )
+
+        return value
+
+    def validate(self, attrs):
+        if attrs["password"] != attrs["confirm_password"]:
+            raise serializers.ValidationError({
+                "confirm_password": "Passwords do not match."
+            })
+
+        validate_password(attrs["password"])
+
+        return attrs
+
+
+class StudentProfileSerializer(serializers.ModelSerializer):
+    email = serializers.EmailField(
+        source="user.email",
+        read_only=True,
+    )
+
+    class Meta:
+        model = StudentProfile
+        fields = [
+            "full_name",
+            "email",
+            "age",
+            "gender",
+            "journey",
+            "qualification",
+            "course",
+            "year_of_study",
+            "kcse_grade",
+            "academic_information",
+            "interests",
+            "skills",
+            "personality_results",
+            "career_goals",
+            "hobbies",
+            "created_at",
+            "updated_at",
+        ]
+
+        read_only_fields = [
+            "email",
+            "created_at",
+            "updated_at",
+        ]
+
+    def validate_full_name(self, value):
+        value = " ".join(value.split())
+
+        if not value:
+            raise serializers.ValidationError(
+                "Full name cannot be empty."
+            )
+
+        return value
+
+    def validate_age(self, value):
+        if value is not None and not 1 <= value <= 120:
+            raise serializers.ValidationError(
+                "Enter a valid age."
+            )
+
+        return value
+
+    def validate_gender(self, value):
+        allowed = [
+            "",
+            "male",
+            "female",
+            "other",
+            "prefer-not-to-say",
+        ]
+
+        if value not in allowed:
+            raise serializers.ValidationError(
+                "Invalid gender selection."
+            )
+
+        return value
+
+    def validate_journey(self, value):
+        allowed = [
+            "",
+            "after-cbc",
+            "after-kcse",
+            "university",
+            "graduate",
+        ]
+
+        if value not in allowed:
+            raise serializers.ValidationError(
+                "Invalid student journey."
+            )
+
+        return value
+
+    def update(self, instance, validated_data):
+        instance = super().update(instance, validated_data)
+
+        # Keep the authenticated account name consistent
+        # with the student's saved profile name.
+        if "full_name" in validated_data:
+            user = instance.user
+            user.first_name = instance.full_name
+            user.save(update_fields=["first_name"])
+
+        return instance
+
+from django.contrib.auth import authenticate
+from django.contrib.auth.models import User
+from django.db import transaction
+
+from rest_framework import status
+from rest_framework.decorators import (
+    api_view,
+    permission_classes,
+)
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.authtoken.models import Token
+
+from .models import StudentProfile
+from .serializers import (
+    RegistrationSerializer,
+    StudentProfileSerializer,
+)
+
+
+@api_view(["POST"])
+@permission_classes([AllowAny])
+def register(request):
+    serializer = RegistrationSerializer(data=request.data)
+
+    if not serializer.is_valid():
+        return Response(
+            serializer.errors,
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    data = serializer.validated_data
+
+    try:
+        with transaction.atomic():
+            user = User.objects.create_user(
+                username=data["email"],
+                email=data["email"],
+                password=data["password"],
+                first_name=data["full_name"],
+            )
+
+            StudentProfile.objects.create(
+                user=user,
+                full_name=data["full_name"],
+            )
+
+            token, _ = Token.objects.get_or_create(user=user)
+
+        return Response(
+            {
+                "message": "Student account created successfully.",
+                "token": token.key,
+                "user": {
+                    "id": user.id,
+                    "email": user.email,
+                    "full_name": user.first_name,
+                },
+            },
+            status=status.HTTP_201_CREATED,
+        )
+
+    except Exception:
+        return Response(
+            {
+                "error": "Unable to create account. Please try again."
+            },
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+
+@api_view(["POST"])
+@permission_classes([AllowAny])
+def login(request):
+    email = request.data.get("email", "").strip().lower()
+    password = request.data.get("password", "")
+
+    if not email or not password:
+        return Response(
+            {"error": "Email and password are required."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    user_record = User.objects.filter(
+        email__iexact=email
+    ).first()
+
+    if user_record is None:
+        return Response(
+            {"error": "Invalid email or password."},
+            status=status.HTTP_401_UNAUTHORIZED,
+        )
+
+    user = authenticate(
+        request,
+        username=user_record.username,
+        password=password,
+    )
+
+    if user is None:
+        return Response(
+            {"error": "Invalid email or password."},
+            status=status.HTTP_401_UNAUTHORIZED,
+        )
+
+    if user.is_staff or user.is_superuser:
+        return Response(
+            {"error": "Please use the administrator login."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+
+    with transaction.atomic():
+        profile, _ = StudentProfile.objects.get_or_create(
+            user=user,
+            defaults={
+                "full_name": user.first_name or user.username,
+            },
+        )
+
+        token, _ = Token.objects.get_or_create(user=user)
+
+    return Response(
+        {
+            "message": "Login successful.",
+            "token": token.key,
+            "user": {
+                "id": user.id,
+                "email": user.email,
+                "full_name": profile.full_name,
+            },
+        },
+        status=status.HTTP_200_OK,
+    )
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def logout(request):
+    if request.auth:
+        request.auth.delete()
+
+    return Response(
+        {"message": "Logout successful."},
+        status=status.HTTP_200_OK,
+    )
+
+
+@api_view(["GET", "PATCH"])
+@permission_classes([IsAuthenticated])
+def profile(request):
+    if request.user.is_staff or request.user.is_superuser:
+        return Response(
+            {"error": "Administrator accounts do not have student profiles."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+
+    student_profile, _ = StudentProfile.objects.get_or_create(
+        user=request.user,
+        defaults={
+            "full_name": (
+                request.user.first_name or request.user.username
+            ),
+        },
+    )
+
+    if request.method == "GET":
+        serializer = StudentProfileSerializer(student_profile)
+
+        return Response(
+            serializer.data,
+            status=status.HTTP_200_OK,
+        )
+
+    serializer = StudentProfileSerializer(
+        student_profile,
+        data=request.data,
+        partial=True,
+    )
+
+    if serializer.is_valid():
+        serializer.save()
+
+        return Response(
+            serializer.data,
+            status=status.HTTP_200_OK,
+        )
+
+    return Response(
+        serializer.errors,
+        status=status.HTTP_400_BAD_REQUEST,
+    )
+
+
+@api_view(["POST"])
+@permission_classes([AllowAny])
+def admin_login(request):
+    email = request.data.get("email", "").strip().lower()
+    password = request.data.get("password", "")
+
+    if not email or not password:
+        return Response(
+            {"error": "Email and password are required."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    user_record = User.objects.filter(
+        email__iexact=email
+    ).first()
+
+    if user_record is None:
+        return Response(
+            {"error": "Invalid administrator credentials."},
+            status=status.HTTP_401_UNAUTHORIZED,
+        )
+
+    user = authenticate(
+        request,
+        username=user_record.username,
+        password=password,
+    )
+
+    if user is None:
+        return Response(
+            {"error": "Invalid administrator credentials."},
+            status=status.HTTP_401_UNAUTHORIZED,
+        )
+
+    if not user.is_staff:
+        return Response(
+            {
+                "error": "This account does not have administrator access."
+            },
+            status=status.HTTP_403_FORBIDDEN,
+        )
+
+    token, _ = Token.objects.get_or_create(user=user)
+
+    return Response(
+        {
+            "message": "Administrator login successful.",
+            "token": token.key,
+            "user": {
+                "id": user.id,
+                "email": user.email,
+                "full_name": user.get_full_name() or user.username,
+                "is_staff": user.is_staff,
+            },
+        },
+        status=status.HTTP_200_OK,
+    )

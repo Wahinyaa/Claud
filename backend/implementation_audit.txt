@@ -1,0 +1,1597 @@
+AI CAREER INTELLIGENCE - IMPLEMENTATION AUDIT
+
+
+========== cv_analysis\extraction.py ==========
+
+import re
+
+
+SECTION_ALIASES = {
+    "personal_details": [
+        "personal details",
+        "personal information",
+        "contact information",
+        "contact details",
+    ],
+    "profile": [
+        "profile",
+        "personal profile",
+        "professional summary",
+        "career objective",
+        "objective",
+        "about me",
+    ],
+    "education": [
+        "education",
+        "academic background",
+        "educational background",
+        "academic qualifications",
+    ],
+    "skills": [
+        "skills",
+        "technical skills",
+        "soft skills",
+        "core competencies",
+        "competencies",
+        "key skills",
+    ],
+    "experience": [
+        "experience",
+        "work experience",
+        "professional experience",
+        "internship experience",
+        "employment history",
+        "volunteer experience",
+    ],
+    "projects": [
+        "projects",
+        "academic projects",
+        "personal projects",
+        "school projects",
+    ],
+    "certifications": [
+        "certifications",
+        "certificates",
+        "professional certifications",
+        "training",
+        "courses and certifications",
+    ],
+    "leadership": [
+        "leadership",
+        "leadership experience",
+        "extracurricular activities",
+        "activities",
+        "volunteering",
+    ],
+    "achievements": [
+        "achievements",
+        "awards",
+        "honours",
+        "honors",
+        "accomplishments",
+    ],
+    "languages": [
+        "languages",
+        "language proficiency",
+    ],
+    "interests": [
+        "interests",
+        "hobbies",
+    ],
+    "references": [
+        "references",
+        "referees",
+    ],
+}
+
+
+def clean_text(text):
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def normalise_heading(line):
+    line = line.lower().strip()
+
+    # Remove numbering such as 1., 2), or 3.1
+    line = re.sub(r"^\d+(?:\.\d+)*[.)]?\s*", "", line)
+
+    # Remove common heading punctuation
+    line = re.sub(r"[:\-–—\s]+$", "", line)
+
+    return line.strip()
+
+
+def extract_contact_information(text):
+    email_match = re.search(
+        r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b",
+        text,
+        re.IGNORECASE,
+    )
+
+    phone_match = re.search(
+        r"(?<!\w)(?:\+?\d[\d\s().-]{7,}\d)(?!\w)",
+        text,
+    )
+
+    name_match = re.search(
+        r"(?im)^\s*name\s*:\s*(.+)$",
+        text,
+    )
+
+    location_match = re.search(
+        r"(?im)^\s*(?:location|address)\s*:\s*(.+)$",
+        text,
+    )
+
+    return {
+        "name": clean_text(name_match.group(1)) if name_match else None,
+        "email": email_match.group(0) if email_match else None,
+        "phone": clean_text(phone_match.group(0)) if phone_match else None,
+        "location": clean_text(location_match.group(1)) if location_match else None,
+    }
+
+
+def extract_sections(text):
+    sections = {
+        section: []
+        for section in SECTION_ALIASES
+    }
+
+    heading_lookup = {
+        alias: section
+        for section, aliases in SECTION_ALIASES.items()
+        for alias in aliases
+    }
+
+    current_section = None
+
+    for line in text.splitlines():
+        line = line.strip()
+
+        if not line:
+            continue
+
+        heading = normalise_heading(line)
+
+        if heading in heading_lookup:
+            current_section = heading_lookup[heading]
+            continue
+
+        if current_section:
+            sections[current_section].append(line)
+
+    return {
+        section: "\n".join(content).strip()
+        for section, content in sections.items()
+    }
+
+
+def extract_skills(skills_text):
+    if not skills_text:
+        return []
+
+    skills = re.split(r"[,;|\n]", skills_text)
+
+    return [
+        clean_text(skill)
+        for skill in skills
+        if clean_text(skill)
+    ]
+
+
+def extract_cv_information(text):
+    sections = extract_sections(text)
+    contact = extract_contact_information(text)
+
+    structured_data = {
+        "personal_details": contact,
+        "profile": sections["profile"],
+        "education": sections["education"],
+        "skills": extract_skills(sections["skills"]),
+        "experience": sections["experience"],
+        "projects": sections["projects"],
+        "certifications": sections["certifications"],
+        "leadership": sections["leadership"],
+        "achievements": sections["achievements"],
+        "languages": sections["languages"],
+        "interests": sections["interests"],
+        "references": sections["references"],
+    }
+
+    # Check actual personal information, not the presence
+    # of a section heading.
+    missing_sections = [
+        section
+        for section, content in sections.items()
+        if section != "personal_details" and not content
+    ]
+
+
+    missing_personal_details = [
+        field
+        for field, value in contact.items()
+        if not value
+    ]
+
+    has_contact_method = bool(
+        contact["email"] or contact["phone"]
+    )
+
+    if not contact["name"] or not has_contact_method:
+        missing_sections.append("personal_details")
+
+    return {
+        "structured_data": structured_data,
+        "sections_detected": [
+            section
+            for section, content in sections.items()
+            if content
+        ],
+        "missing_sections": missing_sections,
+        "missing_personal_details": missing_personal_details,
+    }
+
+
+========== cv_analysis\evaluation.py ==========
+
+def evaluate_cv(extracted_result, applicant_type, target_career=None):
+    """
+    Evaluate a CV for a university student or graduate.
+
+    Returns a transparent, rule-based score out of 100.
+    """
+
+    applicant_type = applicant_type.lower().strip()
+
+    if applicant_type not in ["university_student", "graduate"]:
+        raise ValueError(
+            "Applicant type must be university_student or graduate."
+        )
+
+    data = extracted_result.get("structured_data", {})
+
+    # --------------------------------------------------
+    # 1. Define stage-specific CV expectations
+    # --------------------------------------------------
+
+    if applicant_type == "university_student":
+        required_sections = [
+            "personal_details",
+            "education",
+            "skills",
+        ]
+
+        recommended_sections = [
+            "profile",
+            "projects",
+            "experience",
+            "leadership",
+            "certifications",
+            "achievements",
+        ]
+
+    else:
+        required_sections = [
+            "personal_details",
+            "education",
+            "skills",
+            "profile",
+        ]
+
+        recommended_sections = [
+            "experience",
+            "projects",
+            "certifications",
+            "achievements",
+            "leadership",
+        ]
+
+    # --------------------------------------------------
+    # 2. CV completeness: 25 points
+    # --------------------------------------------------
+
+    def has_content(section):
+        value = data.get(section)
+
+        if isinstance(value, dict):
+            return bool(
+                value.get("name")
+                and (value.get("email") or value.get("phone"))
+            )
+
+        if isinstance(value, list):
+            return len(value) > 0
+
+        return bool(str(value or "").strip())
+
+    required_score = sum(
+        1 for section in required_sections
+        if has_content(section)
+    )
+
+    recommended_score = sum(
+        1 for section in recommended_sections
+        if has_content(section)
+    )
+
+    completeness = (
+        (required_score / len(required_sections)) * 15
+        + (recommended_score / len(recommended_sections)) * 10
+    )
+
+    # --------------------------------------------------
+    # 3. Career relevance: 25 points
+    # --------------------------------------------------
+
+    cv_text = " ".join(
+        str(data.get(section, ""))
+        for section in [
+            "profile",
+            "education",
+            "skills",
+            "experience",
+            "projects",
+            "certifications",
+            "leadership",
+            "achievements",
+        ]
+    ).lower()
+
+    if target_career:
+        career_words = [
+            word.lower()
+            for word in target_career.split()
+            if len(word) > 2
+        ]
+
+        matched_words = sum(
+            1 for word in career_words
+            if word in cv_text
+        )
+
+        relevance = (
+            matched_words / len(career_words)
+        ) * 25 if career_words else 12.5
+
+    else:
+        relevance = 12.5
+
+    # --------------------------------------------------
+    # 4. Skills presentation: 20 points
+    # --------------------------------------------------
+
+    skills = data.get("skills", [])
+
+    if isinstance(skills, str):
+        skills = [skill.strip() for skill in skills.split(",")]
+
+    skill_count = len([
+        skill for skill in skills if str(skill).strip()
+    ])
+
+    skills_score = min(skill_count / 5, 1) * 20
+
+    # --------------------------------------------------
+    # 5. Evidence and achievements: 20 points
+    # --------------------------------------------------
+
+    evidence_sections = [
+        "projects",
+        "experience",
+        "leadership",
+        "achievements",
+    ]
+
+    evidence_count = sum(
+        1 for section in evidence_sections
+        if has_content(section)
+    )
+
+    evidence_score = (evidence_count / 4) * 20
+
+    # --------------------------------------------------
+    # 6. Structure and readability: 10 points
+    # --------------------------------------------------
+
+    detected_sections = extracted_result.get(
+        "sections_detected", []
+    )
+
+    section_count = len(detected_sections)
+
+    readability_score = min(section_count / 6, 1) * 10
+
+    # --------------------------------------------------
+    # 7. Calculate final score
+    # --------------------------------------------------
+
+    scores = {
+        "completeness": round(completeness, 2),
+        "career_relevance": round(relevance, 2),
+        "skills_presentation": round(skills_score, 2),
+        "evidence_and_achievements": round(evidence_score, 2),
+        "structure_and_readability": round(readability_score, 2),
+    }
+
+    total_score = round(sum(scores.values()), 2)
+
+    if total_score >= 80:
+        rating = "Excellent"
+    elif total_score >= 65:
+        rating = "Good"
+    elif total_score >= 50:
+        rating = "Needs Improvement"
+    else:
+        rating = "Weak"
+
+    # --------------------------------------------------
+    # 8. Generate improvement recommendations
+    # --------------------------------------------------
+
+    recommendations = []
+
+    for section in required_sections:
+        if not has_content(section):
+            recommendations.append(
+                f"Add or improve your {section.replace('_', ' ')} section."
+            )
+
+    for section in recommended_sections:
+        if not has_content(section):
+            recommendations.append(
+                f"Consider including {section.replace('_', ' ')} "
+                "to strengthen your CV."
+            )
+
+    if skill_count < 5:
+        recommendations.append(
+            "Include more relevant technical and transferable skills."
+        )
+
+    if target_career and relevance < 15:
+        recommendations.append(
+            "Strengthen the connection between your CV content "
+            "and your target career."
+        )
+
+    return {
+        "applicant_type": applicant_type,
+        "target_career": target_career,
+        "total_score": total_score,
+        "rating": rating,
+        "dimension_scores": scores,
+        "recommendations": recommendations,
+        "evaluation_method": "Rule-based adaptive CV evaluation",
+    }
+
+
+========== cv_analysis\models.py ==========
+
+import uuid
+
+from django.conf import settings
+from django.db import models
+
+
+class CVAnalysis(models.Model):
+
+    class Status(models.TextChoices):
+        UPLOADED = "uploaded", "Uploaded"
+        PROCESSING = "processing", "Processing"
+        COMPLETED = "completed", "Completed"
+        FAILED = "failed", "Failed"
+
+    id = models.UUIDField(
+        primary_key=True,
+        default=uuid.uuid4,
+        editable=False
+    )
+
+    # Allows future association with a registered student.
+    # Remains optional while registration and login are postponed.
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="cv_analyses"
+    )
+
+    # Uploaded CV document
+    file = models.FileField(
+        upload_to="cv_uploads/%Y/%m/"
+    )
+    original_filename = models.CharField(max_length=255)
+    file_type = models.CharField(max_length=10)
+
+    # Extracted CV content
+    extracted_text = models.TextField(blank=True)
+    extracted_data = models.JSONField(default=dict, blank=True)
+
+    # Analysis output and improvement recommendations
+    analysis_results = models.JSONField(default=dict, blank=True)
+
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.UPLOADED
+    )
+
+    error_message = models.TextField(blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "CV Analysis"
+        verbose_name_plural = "CV Analyses"
+
+    def __str__(self):
+        return f"{self.original_filename} - {self.get_status_display()}"
+
+
+========== ..\mobile-app\app\onboarding\skill-gap.tsx ==========
+
+import React, { useMemo, useState } from 'react';
+import {
+    ActivityIndicator,
+    ImageBackground,
+    Modal,
+    Pressable,
+    SafeAreaView,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    View,
+    FlatList,
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+
+import skillGapDataset from '../../data/skillGapDataset.json';
+import { useOnboarding } from '../context/OnboardingContext';
+
+const API_BASE_URL = 'http://192.168.1.111:8000';
+
+const backgroundImage = require('../../assets/images/backgrounds/patterns4.jpeg');
+
+type SkillGapRecord = {
+    Desired_Career: string;
+    Current_Skill: string;
+    Missing_Skill: string;
+    Recommended_Certification: string;
+    observed_skill_gap_levels: string[];
+};
+
+type SkillPath = {
+    Missing_Skill: string;
+    Recommended_Certification: string;
+};
+
+type PickerType = 'career' | 'skill' | null;
+
+const dataset = skillGapDataset as SkillGapRecord[];
+
+function unique(values: string[]) {
+    return [...new Set(values)].sort((a, b) => a.localeCompare(b));
+}
+
+export default function SkillGapScreen() {
+    const router = useRouter();
+    const { journey } = useOnboarding();
+
+    const [career, setCareer] = useState('');
+    const [currentSkill, setCurrentSkill] = useState('');
+    const [selectedPath, setSelectedPath] = useState<SkillPath | null>(null);
+
+    const [picker, setPicker] = useState<PickerType>(null);
+    const [search, setSearch] = useState('');
+
+    const [loading, setLoading] = useState(false);
+    const [result, setResult] = useState('');
+    const [error, setError] = useState('');
+
+    const isEligible =
+        journey === 'university' || journey === 'graduate';
+
+    const careers = useMemo(
+        () => unique(dataset.map(item => item.Desired_Career)),
+        []
+    );
+
+    const skills = useMemo(() => {
+        if (!career) return [];
+
+        return unique(
+            dataset
+                .filter(item => item.Desired_Career === career)
+                .map(item => item.Current_Skill)
+        );
+    }, [career]);
+
+    const skillPaths = useMemo(() => {
+        if (!career || !currentSkill) return [];
+
+        const matching = dataset.filter(
+            item =>
+                item.Desired_Career === career &&
+                item.Current_Skill === currentSkill
+        );
+
+        return matching.map(item => ({
+            Missing_Skill: item.Missing_Skill,
+            Recommended_Certification: item.Recommended_Certification,
+        }));
+    }, [career, currentSkill]);
+
+    const pickerOptions = useMemo(() => {
+        const options = picker === 'career' ? careers : skills;
+        const query = search.trim().toLowerCase();
+
+        return options.filter(item =>
+            item.toLowerCase().includes(query)
+        );
+    }, [picker, careers, skills, search]);
+
+    const openPicker = (type: PickerType) => {
+        setSearch('');
+        setPicker(type);
+    };
+
+    const closePicker = () => {
+        setPicker(null);
+        setSearch('');
+    };
+
+    const selectOption = (value: string) => {
+        if (picker === 'career') {
+            setCareer(value);
+            setCurrentSkill('');
+            setSelectedPath(null);
+        } else if (picker === 'skill') {
+            setCurrentSkill(value);
+            setSelectedPath(null);
+        }
+
+        setResult('');
+        setError('');
+        closePicker();
+    };
+
+    const selectPath = (path: SkillPath) => {
+        setSelectedPath(path);
+        setResult('');
+        setError('');
+    };
+
+    const analyzeSkillGap = async () => {
+        if (!career || !currentSkill || !selectedPath) {
+            setError('Please complete all selections before continuing.');
+            return;
+        }
+
+        setLoading(true);
+        setError('');
+        setResult('');
+
+        try {
+            const response = await fetch(
+                `${API_BASE_URL}/api/recommendations/skill-gap/`,
+                {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        Desired_Career: career,
+                        Current_Skill: currentSkill,
+                        Missing_Skill: selectedPath.Missing_Skill,
+                        Recommended_Certification:
+                            selectedPath.Recommended_Certification,
+                    }),
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.error || 'Unable to complete the skill gap analysis.'
+                );
+            }
+
+            if (!data.skill_gap_level) {
+                throw new Error('The server returned an unexpected response.');
+            }
+
+            setResult(String(data.skill_gap_level));
+        } catch (err) {
+            setError(
+                err instanceof Error
+                    ? err.message
+                    : 'Unable to connect to the server. Please try again.'
+            );
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const resetAnalysis = () => {
+        setCareer('');
+        setCurrentSkill('');
+        setSelectedPath(null);
+        setResult('');
+        setError('');
+    };
+
+    const resultColor =
+        result.toLowerCase() === 'high'
+            ? '#D94A5B'
+            : result.toLowerCase() === 'medium'
+                ? '#D99A35'
+                : '#279D83';
+
+    if (!isEligible) {
+        return (
+            <ImageBackground
+                source={backgroundImage}
+                style={styles.background}
+                resizeMode="cover"
+            >
+                <SafeAreaView style={styles.safeArea}>
+                    <View style={styles.overlay} />
+                    <View style={styles.unavailableContainer}>
+                        <Ionicons
+                            name="school-outline"
+                            size={38}
+                            color="#A995FF"
+                        />
+                        <Text style={styles.title}>
+                            Skill Gap Analysis
+                        </Text>
+                        <Text style={styles.subtitle}>
+                            This assessment is designed for university
+                            students and graduates.
+                        </Text>
+                        <Pressable
+                            style={styles.backButton}
+                            onPress={() => router.back()}
+                        >
+                            <Text style={styles.buttonText}>Go Back</Text>
+                        </Pressable>
+                    </View>
+                </SafeAreaView>
+            </ImageBackground>
+        );
+    }
+
+    return (
+        <ImageBackground
+            source={backgroundImage}
+            style={styles.background}
+            resizeMode="cover"
+        >
+            <SafeAreaView style={styles.safeArea}>
+                <View style={styles.overlay} />
+
+                <ScrollView
+                    contentContainerStyle={styles.scrollContent}
+                    keyboardShouldPersistTaps="handled"
+                    showsVerticalScrollIndicator={false}
+                >
+                    <View style={styles.topBar}>
+                        <Pressable
+                            onPress={() => router.back()}
+                            style={styles.backIcon}
+                        >
+                            <Ionicons
+                                name="arrow-back"
+                                size={19}
+                                color="#FFFFFF"
+                            />
+                        </Pressable>
+
+                        <Text style={styles.stepLabel}>
+                            CAREER DEVELOPMENT
+                        </Text>
+                    </View>
+
+                    <View style={styles.headingContainer}>
+                        <View style={styles.iconCircle}>
+                            <Ionicons
+                                name="trending-up-outline"
+                                size={23}
+                                color="#FFFFFF"
+                            />
+                        </View>
+
+                        <Text style={styles.heading}>
+                            Understand your skill gaps.
+                        </Text>
+
+                        <Text style={styles.headingDescription}>
+                            Identify the skills you need to strengthen
+                            and explore relevant certifications for
+                            your desired career.
+                        </Text>
+                    </View>
+
+                    <View style={styles.card}>
+                        <View style={styles.cardHeader}>
+                            <View style={styles.sectionNumber}>
+                                <Text style={styles.sectionNumberText}>01</Text>
+                            </View>
+                            <View style={styles.cardHeaderText}>
+                                <Text style={styles.cardTitle}>
+                                    Career direction
+                                </Text>
+                                <Text style={styles.cardDescription}>
+                                    Which career are you working towards?
+                                </Text>
+                            </View>
+                        </View>
+
+                        <Text style={styles.fieldLabel}>
+                            DESIRED CAREER
+                        </Text>
+
+                        <Pressable
+                            style={styles.selectButton}
+                            onPress={() => openPicker('career')}
+                        >
+                            <Text
+                                style={[
+                                    styles.selectText,
+                                    !career && styles.placeholder,
+                                ]}
+                            >
+                                {career || 'Select your desired career'}
+                            </Text>
+                            <Ionicons
+                                name="chevron-down"
+                                size={18}
+                                color="#777184"
+                            />
+                        </Pressable>
+
+                        <Text style={styles.sourceNote}>
+                            48 career options from Dataset 3
+                        </Text>
+                    </View>
+
+                    <View style={styles.card}>
+                        <View style={styles.cardHeader}>
+                            <View style={styles.sectionNumber}>
+                                <Text style={styles.sectionNumberText}>02</Text>
+                            </View>
+                            <View style={styles.cardHeaderText}>
+                                <Text style={styles.cardTitle}>
+                                    Current capabilities
+                                </Text>
+                                <Text style={styles.cardDescription}>
+                                    Select a skill you currently possess.
+                                </Text>
+                            </View>
+                        </View>
+
+                        <Text style={styles.fieldLabel}>
+                            YOUR CURRENT SKILL
+                        </Text>
+
+                        <Pressable
+                            style={[
+                                styles.selectButton,
+                                !career && styles.disabledSelect,
+                            ]}
+                            disabled={!career}
+                            onPress={() => openPicker('skill')}
+                        >
+                            <Text
+                                style={[
+                                    styles.selectText,
+                                    !currentSkill && styles.placeholder,
+                                ]}
+                            >
+                                {currentSkill ||
+                                    (career
+                                        ? 'Select your current skill'
+                                        : 'Select a career first')}
+                            </Text>
+                            <Ionicons
+                                name="chevron-down"
+                                size={18}
+                                color="#777184"
+                            />
+                        </Pressable>
+
+                        {career && (
+                            <Text style={styles.sourceNote}>
+                                Skills linked to {career} in Dataset 3
+                            </Text>
+                        )}
+                    </View>
+
+                    {skillPaths.length > 0 && (
+                        <View style={styles.card}>
+                            <View style={styles.cardHeader}>
+                                <View style={styles.sectionNumber}>
+                                    <Text style={styles.sectionNumberText}>
+                                        03
+                                    </Text>
+                                </View>
+                                <View style={styles.cardHeaderText}>
+                                    <Text style={styles.cardTitle}>
+                                        Skills to develop
+                                    </Text>
+                                    <Text style={styles.cardDescription}>
+                                        Select a development path from your
+                                        dataset.
+                                    </Text>
+                                </View>
+                            </View>
+
+                            {skillPaths.map((path, index) => {
+                                const selected =
+                                    selectedPath?.Missing_Skill ===
+                                        path.Missing_Skill &&
+                                    selectedPath?.Recommended_Certification ===
+                                        path.Recommended_Certification;
+
+                                return (
+                                    <Pressable
+                                        key={`${path.Missing_Skill}-${path.Recommended_Certification}-${index}`}
+                                        onPress={() => selectPath(path)}
+                                        style={[
+                                            styles.pathCard,
+                                            selected && styles.pathCardSelected,
+                                        ]}
+                                    >
+                                        <View style={styles.pathTopRow}>
+                                            <View style={styles.pathIcon}>
+                                                <Ionicons
+                                                    name="bulb-outline"
+                                                    size={18}
+                                                    color="#7657E8"
+                                                />
+                                            </View>
+
+                                            <View style={styles.pathText}>
+                                                <Text style={styles.pathLabel}>
+                                                    SKILL TO DEVELOP
+                                                </Text>
+                                                <Text style={styles.pathTitle}>
+                                                    {path.Missing_Skill}
+                                                </Text>
+                                            </View>
+
+                                            <Ionicons
+                                                name={
+                                                    selected
+                                                        ? 'checkmark-circle'
+                                                        : 'ellipse-outline'
+                                                }
+                                                size={21}
+                                                color={
+                                                    selected
+                                                        ? '#6952D8'
+                                                        : '#B7B2C0'
+                                                }
+                                            />
+                                        </View>
+
+                                        <View style={styles.pathDivider} />
+
+                                        <View style={styles.pathTopRow}>
+                                            <View style={styles.certIcon}>
+                                                <Ionicons
+                                                    name="ribbon-outline"
+                                                    size={18}
+                                                    color="#279D83"
+                                                />
+                                            </View>
+
+                                            <View style={styles.pathText}>
+                                                <Text style={styles.pathLabel}>
+                                                    RECOMMENDED CERTIFICATION
+                                                </Text>
+                                                <Text style={styles.certTitle}>
+                                                    {path.Recommended_Certification}
+                                                </Text>
+                                            </View>
+                                        </View>
+                                    </Pressable>
+                                );
+                            })}
+
+                            <Text style={styles.sourceNote}>
+                                Options are retrieved from the original
+                                Dataset 3 records.
+                            </Text>
+                        </View>
+                    )}
+
+                    {error !== '' && (
+                        <View style={styles.errorBox}>
+                            <Ionicons
+                                name="alert-circle-outline"
+                                size={19}
+                                color="#C13F50"
+                            />
+                            <Text style={styles.errorText}>{error}</Text>
+                        </View>
+                    )}
+
+                    <Pressable
+                        style={[
+                            styles.analyzeButton,
+                            (!career ||
+                                !currentSkill ||
+                                !selectedPath ||
+                                loading) && styles.buttonDisabled,
+                        ]}
+                        disabled={
+                            !career ||
+                            !currentSkill ||
+                            !selectedPath ||
+                            loading
+                        }
+                        onPress={analyzeSkillGap}
+                    >
+                        {loading ? (
+                            <ActivityIndicator color="#FFFFFF" />
+                        ) : (
+                            <>
+                                <Ionicons
+                                    name="analytics-outline"
+                                    size={18}
+                                    color="#FFFFFF"
+                                />
+                                <Text style={styles.buttonText}>
+                                    Analyse My Skill Gap
+                                </Text>
+                                <Ionicons
+                                    name="arrow-forward"
+                                    size={17}
+                                    color="#FFFFFF"
+                                />
+                            </>
+                        )}
+                    </Pressable>
+
+                    {result !== '' && (
+                        <View style={styles.resultCard}>
+                            <View style={styles.resultHeader}>
+                                <Ionicons
+                                    name="checkmark-circle"
+                                    size={22}
+                                    color="#279D83"
+                                />
+                                <Text style={styles.resultTitle}>
+                                    Analysis completed
+                                </Text>
+                            </View>
+
+                            <Text style={styles.resultLabel}>
+                                PREDICTED SKILL GAP LEVEL
+                            </Text>
+
+                            <View
+                                style={[
+                                    styles.resultBadge,
+                                    { backgroundColor: resultColor },
+                                ]}
+                            >
+                                <Text style={styles.resultBadgeText}>
+                                    {result.toUpperCase()}
+                                </Text>
+                            </View>
+
+                            <Text style={styles.resultDescription}>
+                            Think of this result as a guide to help you understand
+    where you are today and what you can work on to move
+    closer to your career goals.
+                            </Text>
+
+                            <Pressable
+                                style={styles.resetButton}
+                                onPress={resetAnalysis}
+                            >
+                                <Ionicons
+                                    name="refresh-outline"
+                                    size={16}
+                                    color="#6952D8"
+                                />
+                                <Text style={styles.resetText}>
+                                    Start a new analysis
+                                </Text>
+                            </Pressable>
+                        </View>
+                    )}
+
+                    <View style={styles.footer}>
+                        <Ionicons
+                            name="shield-checkmark-outline"
+                            size={14}
+                            color="#A995FF"
+                        />
+                        <Text style={styles.footerText}>
+                            Powered by your Career Intelligence dataset
+                        </Text>
+                    </View>
+                </ScrollView>
+
+                <Modal
+                    visible={picker !== null}
+                    transparent
+                    animationType="slide"
+                    onRequestClose={closePicker}
+                >
+                    <View style={styles.modalOverlay}>
+                        <View style={styles.modalContainer}>
+                            <View style={styles.modalHeader}>
+                                <Text style={styles.modalTitle}>
+                                    {picker === 'career'
+                                        ? 'Choose a career'
+                                        : 'Choose a current skill'}
+                                </Text>
+
+                                <Pressable onPress={closePicker}>
+                                    <Ionicons
+                                        name="close-circle"
+                                        size={25}
+                                        color="#777184"
+                                    />
+                                </Pressable>
+                            </View>
+
+                            <View style={styles.searchContainer}>
+                                <Ionicons
+                                    name="search-outline"
+                                    size={18}
+                                    color="#898394"
+                                />
+                                <TextInput
+                                    style={styles.searchInput}
+                                    value={search}
+                                    onChangeText={setSearch}
+                                    placeholder="Search options..."
+                                    placeholderTextColor="#A39EAA"
+                                />
+                            </View>
+
+                            <FlatList
+                                data={pickerOptions}
+                                keyExtractor={item => item}
+                                keyboardShouldPersistTaps="handled"
+                                ListEmptyComponent={
+                                    <Text style={styles.emptyText}>
+                                        No matching options found.
+                                    </Text>
+                                }
+                                renderItem={({ item }) => (
+                                    <Pressable
+                                        style={styles.optionItem}
+                                        onPress={() => selectOption(item)}
+                                    >
+                                        <Text style={styles.optionText}>
+                                            {item}
+                                        </Text>
+                                        <Ionicons
+                                            name="chevron-forward"
+                                            size={16}
+                                            color="#A39EAA"
+                                        />
+                                    </Pressable>
+                                )}
+                            />
+                        </View>
+                    </View>
+                </Modal>
+            </SafeAreaView>
+        </ImageBackground>
+    );
+}
+
+const styles = StyleSheet.create({
+    background: {
+        flex: 1,
+    },
+    safeArea: {
+        flex: 1,
+    },
+    overlay: {
+        ...StyleSheet.absoluteFill,
+        backgroundColor: 'rgba(7, 10, 28, 0.78)',
+    },
+    scrollContent: {
+        paddingHorizontal: 18,
+        paddingTop: 12,
+        paddingBottom: 35,
+    },
+    topBar: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+        marginBottom: 22,
+    },
+    backIcon: {
+        width: 35,
+        height: 35,
+        borderRadius: 12,
+        backgroundColor: 'rgba(255,255,255,0.12)',
+        borderWidth: 1,
+        borderColor: 'rgba(255,255,255,0.18)',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    stepLabel: {
+        color: '#A995FF',
+        fontSize: 9,
+        fontFamily: 'Poppins_600SemiBold',
+        letterSpacing: 1.2,
+    },
+    headingContainer: {
+        marginBottom: 22,
+    },
+    iconCircle: {
+        width: 43,
+        height: 43,
+        borderRadius: 14,
+        backgroundColor: '#7657E8',
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginBottom: 13,
+    },
+    heading: {
+        color: '#FFFFFF',
+        fontSize: 27,
+        lineHeight: 36,
+        fontFamily: 'Poppins_600SemiBold',
+    },
+    headingDescription: {
+        color: '#C1C2CE',
+        fontSize: 11,
+        lineHeight: 19,
+        fontFamily: 'Poppins_400Regular',
+        marginTop: 7,
+        maxWidth: 320,
+    },
+    card: {
+        backgroundColor: 'rgba(255,255,255,0.96)',
+        borderRadius: 19,
+        borderWidth: 1,
+        borderColor: 'rgba(255,255,255,0.3)',
+        padding: 16,
+        marginBottom: 14,
+    },
+    cardHeader: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginBottom: 17,
+    },
+    sectionNumber: {
+        width: 34,
+        height: 34,
+        borderRadius: 11,
+        backgroundColor: '#6952D8',
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginRight: 11,
+    },
+    sectionNumberText: {
+        color: '#FFFFFF',
+        fontSize: 11,
+        fontFamily: 'Poppins_600SemiBold',
+    },
+    cardHeaderText: {
+        flex: 1,
+    },
+    cardTitle: {
+        color: '#292637',
+        fontSize: 12,
+        fontFamily: 'Poppins_600SemiBold',
+    },
+    cardDescription: {
+        color: '#898692',
+        fontSize: 9,
+        fontFamily: 'Poppins_400Regular',
+        marginTop: 3,
+    },
+    fieldLabel: {
+        color: '#625C70',
+        fontSize: 9,
+        fontFamily: 'Poppins_600SemiBold',
+        letterSpacing: 0.6,
+        marginBottom: 7,
+    },
+    selectButton: {
+        minHeight: 48,
+        borderRadius: 12,
+        borderWidth: 1,
+        borderColor: '#E3E0E9',
+        backgroundColor: '#FAF9FC',
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingHorizontal: 13,
+    },
+    disabledSelect: {
+        opacity: 0.55,
+    },
+    selectText: {
+        flex: 1,
+        color: '#302D3D',
+        fontSize: 10,
+        fontFamily: 'Poppins_500Medium',
+        marginRight: 8,
+    },
+    placeholder: {
+        color: '#96929F',
+        fontFamily: 'Poppins_400Regular',
+    },
+    sourceNote: {
+        color: '#898692',
+        fontSize: 8,
+        fontFamily: 'Poppins_400Regular',
+        marginTop: 9,
+        lineHeight: 13,
+    },
+    pathCard: {
+        borderRadius: 13,
+        borderWidth: 1,
+        borderColor: '#E3E0E9',
+        backgroundColor: '#FAF9FC',
+        padding: 12,
+        marginBottom: 10,
+    },
+    pathCardSelected: {
+        borderColor: '#6952D8',
+        backgroundColor: '#F3F0FF',
+    },
+    pathTopRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    pathIcon: {
+        width: 34,
+        height: 34,
+        borderRadius: 11,
+        backgroundColor: '#EEE9FF',
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginRight: 10,
+    },
+    certIcon: {
+        width: 34,
+        height: 34,
+        borderRadius: 11,
+        backgroundColor: '#E6F5F1',
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginRight: 10,
+    },
+    pathText: {
+        flex: 1,
+    },
+    pathLabel: {
+        color: '#898692',
+        fontSize: 8,
+        fontFamily: 'Poppins_600SemiBold',
+        letterSpacing: 0.5,
+        marginBottom: 3,
+    },
+    pathTitle: {
+        color: '#302D3D',
+        fontSize: 11,
+        fontFamily: 'Poppins_600SemiBold',
+    },
+    certTitle: {
+        color: '#216E69',
+        fontSize: 10,
+        fontFamily: 'Poppins_600SemiBold',
+    },
+    pathDivider: {
+        height: 1,
+        backgroundColor: '#EEEAF2',
+        marginVertical: 11,
+    },
+    analyzeButton: {
+        minHeight: 51,
+        borderRadius: 13,
+        backgroundColor: '#6952D8',
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexDirection: 'row',
+        gap: 10,
+        marginTop: 3,
+        marginBottom: 15,
+        paddingHorizontal: 15,
+    },
+    buttonDisabled: {
+        opacity: 0.48,
+    },
+    buttonText: {
+        color: '#FFFFFF',
+        fontSize: 11,
+        fontFamily: 'Poppins_600SemiBold',
+    },
+    errorBox: {
+        backgroundColor: '#FFF0F1',
+        borderColor: '#F3C7CC',
+        borderWidth: 1,
+        borderRadius: 12,
+        padding: 12,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+        marginBottom: 12,
+    },
+    errorText: {
+        flex: 1,
+        color: '#A83242',
+        fontSize: 9,
+        fontFamily: 'Poppins_500Medium',
+        lineHeight: 15,
+    },
+    resultCard: {
+        backgroundColor: '#FFFFFF',
+        borderRadius: 18,
+        padding: 17,
+        marginBottom: 14,
+        borderWidth: 1,
+        borderColor: '#E3E0E9',
+    },
+    resultHeader: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+        marginBottom: 17,
+    },
+    resultTitle: {
+        color: '#292637',
+        fontSize: 13,
+        fontFamily: 'Poppins_600SemiBold',
+    },
+    resultLabel: {
+        color: '#898692',
+        fontSize: 8,
+        fontFamily: 'Poppins_600SemiBold',
+        letterSpacing: 0.8,
+        marginBottom: 9,
+    },
+    resultBadge: {
+        alignSelf: 'flex-start',
+        borderRadius: 10,
+        paddingVertical: 9,
+        paddingHorizontal: 18,
+    },
+    resultBadgeText: {
+        color: '#FFFFFF',
+        fontSize: 12,
+        fontFamily: 'Poppins_600SemiBold',
+    },
+    resultDescription: {
+        color: '#625C70',
+        fontSize: 9,
+        lineHeight: 16,
+        fontFamily: 'Poppins_400Regular',
+        marginTop: 13,
+    },
+    resetButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 7,
+        alignSelf: 'flex-start',
+        marginTop: 15,
+    },
+    resetText: {
+        color: '#6952D8',
+        fontSize: 10,
+        fontFamily: 'Poppins_600SemiBold',
+    },
+    footer: {
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        gap: 7,
+        marginTop: 8,
+    },
+    footerText: {
+        color: '#C1C2CE',
+        fontSize: 8,
+        fontFamily: 'Poppins_400Regular',
+    },
+    unavailableContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        padding: 28,
+    },
+    title: {
+        color: '#FFFFFF',
+        fontSize: 23,
+        fontFamily: 'Poppins_600SemiBold',
+        marginTop: 15,
+    },
+    subtitle: {
+        color: '#C1C2CE',
+        fontSize: 11,
+        fontFamily: 'Poppins_400Regular',
+        textAlign: 'center',
+        lineHeight: 19,
+        marginTop: 9,
+        marginBottom: 20,
+    },
+    backButton: {
+        backgroundColor: '#6952D8',
+        borderRadius: 12,
+        paddingVertical: 12,
+        paddingHorizontal: 25,
+    },
+    modalOverlay: {
+        flex: 1,
+        backgroundColor: 'rgba(0,0,0,0.48)',
+        justifyContent: 'flex-end',
+    },
+    modalContainer: {
+        height: '75%',
+        backgroundColor: '#FFFFFF',
+        borderTopLeftRadius: 23,
+        borderTopRightRadius: 23,
+        padding: 19,
+    },
+    modalHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: 15,
+    },
+    modalTitle: {
+        color: '#292637',
+        fontSize: 15,
+        fontFamily: 'Poppins_600SemiBold',
+    },
+    searchContainer: {
+        minHeight: 45,
+        borderRadius: 12,
+        backgroundColor: '#F7F5FB',
+        borderWidth: 1,
+        borderColor: '#E3E0E9',
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: 12,
+        marginBottom: 12,
+        gap: 9,
+    },
+    searchInput: {
+        flex: 1,
+        color: '#302D3D',
+        fontSize: 11,
+        fontFamily: 'Poppins_400Regular',
+    },
+    optionItem: {
+        minHeight: 48,
+        borderBottomWidth: 1,
+        borderBottomColor: '#F0EDF4',
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingHorizontal: 5,
+    },
+    optionText: {
+        color: '#302D3D',
+        fontSize: 10,
+        fontFamily: 'Poppins_500Medium',
+        flex: 1,
+        marginRight: 8,
+    },
+    emptyText: {
+        color: '#898692',
+        textAlign: 'center',
+        fontSize: 10,
+        fontFamily: 'Poppins_400Regular',
+        padding: 25,
+    },
+});
