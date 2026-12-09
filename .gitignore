@@ -41,3 +41,6 @@ Machine Learning/models/trained_models/*.joblib
 
 # Local logs
 *.log
+
+# Keep the settings template (no secrets in it)
+!.env.example
